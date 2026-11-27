@@ -703,3 +703,18 @@
 }
 .mxc-sharecard p { margin: 0; color: var(--muted-foreground, #9a9aa6); font-size: 13px; }
 .mxc-sharecard .mxc-btn { min-height: 46px; font-size: 16px; }
+
+/* 0.11.0 그림 칸(소품 · 삽화) — 위에 이름 칸과 같은 글 칸(.mxh) · 그림 · 길게 누르면 도구 */
+.mxfig { position: relative; margin: 0 0 0.9em; padding: 0; break-inside: avoid; }
+.mx-card.ruled .mxfig { margin-bottom: var(--mx-L); }
+.mxfig-img { display: block; width: 100%; height: auto; border-radius: 4px; margin-inline: auto; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mxfig > .mxh.mxfig-cap { margin-bottom: 0.5em; }
+.mx-card.noname .mxfig > .mxh.mxfig-cap:not([hidden]) { display: flex; }
+.mxfig-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; padding: 6px; border-radius: 10px; background: rgba(20, 22, 26, 0.86); z-index: 3; }
+.mxfig-tools button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+.mxc-fig { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 8px 10px; padding: 8px 0; border-top: 1px solid var(--mxc-line, rgba(127, 127, 127, 0.2)); }
+.mxc-fig:first-of-type { border-top: 0; }
+.mxc-figth { width: 54px; height: 36px; border-radius: 6px; background: var(--mxc-soft, #444) center / cover no-repeat; }
+.mxc-figtx { min-width: 0; display: grid; }
+.mxc-figtx small { opacity: 0.65; font-size: 12px; }
+.mxc-figcap { grid-column: 2 / 4; }

@@ -1,4 +1,4 @@
-// 발췌기 v0.9.30
+// 발췌기 v0.11.0
 // 메시지 아래 가위 아이콘 → 그 턴을 꾸며서 이미지로 저장
 // 이미지 변환: html-to-image 1.11.11 (MIT, https://github.com/bubkoo/html-to-image) 내장
 
@@ -21,7 +21,7 @@ const DEFAULT_STYLE = {
   radius: 0, showName: true, nameStyle: "line", showAvatar: false,
   title: "", footer: "", divider: "line", showChar: false, showModel: false, modelCustom: "", showMarinara: false, footAlign: "right",
   ratio: "free", scale: 1, decoColor: "#ffe066", texGrain: 0, texCrumple: 0, texKraft: 0,
-  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false,
+  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false,
 };
 
 const J = "https://cdn.jsdelivr.net/gh/";
@@ -239,47 +239,23 @@ const TEMPLATES = [
     colors: { text: "#2f3237", nameColor: "#2f3237", dialogue: "#2d5f8f", italic: "#7d838c" } },
   { id: "simple-lines", name: "심플 줄노트", outer: "#ffffff", paper: "#ffffff", rule: ["lines", "#e3e5e8", "full"], pad: [64, 56, 64],
     colors: { text: "#2f3237", nameColor: "#2f3237", dialogue: "#2d5f8f", italic: "#7d838c" } },
-  { id: "sakura-letter", name: "벚꽃 편지", outer: "#f8d9e0", inset: 22, paper: "#fff7f9", rule: ["lines", "#f2c9d3"], pad: [126, 56, 72],
-    decos: [["sakura_small", "tl", 12, 10, 112]], colors: PINK },
-  { id: "sakura-hill", name: "벚꽃 동산", outer: "#fff7f9", paper: "#fff7f9", frame: { type: "line", inset: 20, w: 3, color: "#f6c9d4", r: 4 },
-    rule: ["lines", "#f4cdd6"], pad: [150, 64, 72], titleMode: "plain",
-    decos: [["sakura_branch", "tc", 0, 26, 230]], colors: PINK },
-  { id: "nap-cat", name: "모눈 고양이", outer: "#fdeeb8", inset: 22, paper: "#fffdf3", rule: ["grid", "#efe8cf"], pad: [56, 52, 56],
-    decos: [["cat_sleep", "br", 20, 16, 150, false, false, 0.85]], colors: { text: "#4b4436", nameColor: "#a9822a", dialogue: "#9a6c26", italic: "#8f8a7a" } },
   { id: "cream-ruled", name: "크림 편지지", outer: "#fdf6ee", paper: "#fdf6ee", frame: { type: "line", inset: 14, w: 1.5, color: "#eadccd", r: 2 },
     rule: ["lines", "#e2c4bd"], pad: [72, 60, 72], colors: { text: "#4a3b36", nameColor: "#9e4a4a", dialogue: "#9a4545", italic: "#8e817b" } },
   { id: "berry", name: "딸기 편지", outer: "#fdf8f3", paper: "#fdf8f3", frame: { type: "line", inset: 14, w: 1.5, color: "#efe2d7", r: 2 },
     rule: ["lines", "#efd0d4"], pad: [72, 60, 72],
     colors: { text: "#4a3a3a", nameColor: "#c9555b", dialogue: "#bd474f", italic: "#8e7f7f" } },
-  { id: "pink-tree", name: "분홍 벚꽃 모눈", outer: "#fbe3ea", inset: 20, paper: "#ffffff", rule: ["grid", "#f2e5e9"], pad: [92, 48, 56],
-    pill: [24, 34, 170, "#f8cdd8", "#a8506c"], flank: "#f3c2cf", decos: [["sakura_small", "br", 14, 12, 120, "x", false, 0.5]], colors: PINK },
-  { id: "autumn", name: "단풍", outer: "#fbf8f0", paper: "#fbf8f0", rule: ["lines", "#e3d9c5"], pad: [116, 60, 72],
-    decos: [["k_maple_green", "tc", -104, 30, 48], ["k_leaf_red", "tc", -52, 30, 30], ["k_maple", "tc", 0, 26, 54], ["k_ginkgo", "tc", 54, 32, 44], ["k_oak", "tc", 102, 30, 34]], colors: { text: "#4a4136", nameColor: "#a0582e", dialogue: "#9a5426", italic: "#8e8678" } },
   { id: "plain-cream", name: "크림 줄노트", outer: "#faf6ec", paper: "#faf6ec", rule: ["lines", "#e6dcc8"], pad: [72, 60, 72],
     colors: { text: "#45403a", nameColor: "#7a6a52", dialogue: "#76603f", italic: "#8b847b" } },
   { id: "pink-label", name: "분홍 이름표", outer: "#fdecef", paper: "#fdecef", pill: [26, 34, 190, "#f6c3cf", "#a3475f"], flank: "#f2bccb",
     rule: ["lines", "#f2c4cf"], pad: [96, 60, 72], colors: PINK },
   { id: "sky-label", name: "하늘 이름표", outer: "#f5f9fd", paper: "#f5f9fd", band: [64, "#e4eff8"], pill: [16, 32, 180, "#bcdaf0", "#3d6f97"],
     rule: ["lines", "#c9e0ef"], pad: [100, 60, 72], colors: { text: "#36414d", nameColor: "#3d6f97", dialogue: "#3a6d96", italic: "#8a95a0" } },
-  { id: "vintage-frame", name: "빈티지 액자", outer: "#f8f2e8", paper: "#f8f2e8", frame: { type: "notch", inset: 22, w: 1.6, color: "#a88f86", n: 20 },
-    rule: ["lines", "#ddd2c2"], pad: [92, 66, 92], decos: [["flower_sprig", "tc", 0, 2, 150, false, true]],
-    colors: { text: "#46403a", nameColor: "#8c5e5a", dialogue: "#8c5450", italic: "#8b847b" } },
   { id: "pink-grid", name: "분홍 모눈", outer: "#fff8fa", inset: 16, paper: "#fffbfc", border: "2px solid #f6cad6", band: [54, "#fbdbe3"],
     titleMode: "band", titleColor: "#b2557a", rule: ["grid", "#f6d6df"], pad: [80, 46, 54], colors: PINK },
-  { id: "tulip", name: "튤립 카드", outer: "#fdf0c4", inset: [100, 28, 28], paper: "#fffdf6", radius: 24, rule: ["lines", "#efe6cf"], pad: [48, 48, 48],
-    decos: [["tulips", "tc", 0, -76, 170]], colors: { text: "#4b4436", nameColor: "#c6604e", dialogue: "#b8584a", italic: "#8f8a7a" } },
-  { id: "bubble-cat", name: "고양이 말풍선", outer: "#efe9f7", inset: [36, 28, 70], paper: "#ffffff", radius: 48, border: "3px solid #c9b8e6",
-    pad: [56, 58, 56], decos: [["bubbleTail", "bl", 44, -44, 50], ["cat_peek", "br", 30, -10, 150]],
-    colors: { text: "#3f3a4a", nameColor: "#7d64ad", dialogue: "#6c55a0", italic: "#8c8696" } },
   { id: "spring-torn", name: "스프링 노트", outer: "#ebe4df", inset: [40, 30, 44], paper: "#fffdf8", rings: "#ebe4df", torn: true,
     rule: ["lines", "#e7ddd0"], pad: [56, 54, 44], colors: { text: "#45403a", nameColor: "#8a6a58", dialogue: "#86604c", italic: "#8b847b" } },
   { id: "tape-grid", name: "테이프 모눈", outer: "#e3dff2", inset: 24, paper: "#fdfafd", rule: ["grid", "#f0dfe7"], pad: [66, 48, 56],
     tape: [150, 30, "rgba(185,180,230,.78)"], colors: { text: "#3f3a4a", nameColor: "#7d64ad", dialogue: "#6c55a0", italic: "#8c8696" } },
-  { id: "violet", name: "보라꽃", outer: "#fbf7f2", paper: "#fbf7f2", rule: ["lines", "#e9dfd6"], pad: [72, 60, 72],
-    decos: [["violet", "br", 26, 18, 100, false, false, 0.5]], colors: { text: "#423d47", nameColor: "#8467b8", dialogue: "#7357a8", italic: "#8c8696" } },
-  { id: "gingham-berry", name: "깅엄 딸기", outerImg: (rc = (x) => x) => gingham(rc("#3f6fae")), outerSize: 22, inset: 22, paper: "#ffffff", radius: 6,
-    rule: ["lines", "#cfe5ec"], pad: [100, 62, 100], decos: [["berry_corner", "tr", -16, -20, 150], ["berry_corner", "bl", -16, -18, 140, "xy"]],
-    colors: { text: "#33404d", nameColor: "#c24a52", dialogue: "#3f6fae", italic: "#8a95a0" } },
   { id: "rose-double", name: "장미 이중 테두리", outer: "#d9939f", paper: "#d9939f", frame: { type: "double", inset: 24, w: 2, gap: 6, color: "#fbe9ec" },
     rule: ["lines", "rgba(255,255,255,.35)"], pad: [84, 66, 84], colors: { text: "#fffafa", nameColor: "#ffffff", dialogue: "#ffe6ea", italic: "#fbe0e5" } },
   { id: "berry-field", name: "딸기밭", outerImg: berryPattern, outerSize: 96, inset: [70, 40, 40], paper: "#fffaf3", radius: 26,
@@ -358,9 +334,6 @@ TEMPLATES.push(
     titleBox: [24, 36, "#46518a", "#2f3870"], colors: { text: "#2f3346", nameColor: "#46518a", dialogue: "#3d4a8a", italic: "#7d7f8f" } },
   { id: "legal-pad", name: "리갈 패드", outer: "#ffffff", paper: "#ffffff", rule: ["lines", "#bfd5ea", "full"], margin: [88, "#e88a8a"], margin2: [94, "#e88a8a"],
     pad: [72, 52, 64, 118], colors: { text: "#2f3440", nameColor: "#b84848", dialogue: "#2f5f95", italic: "#7d838c" } },
-  { id: "cherry-gingham", name: "체리 깅엄", outerImg: (rc = (x) => x) => gingham(rc("#d94a52")), outerSize: 24, inset: 26, paper: "#fff5f6",
-    border: "1.5px solid #f0b8bf", radius: 4, pad: [64, 58, 64],
-    decos: [["cherries", "br", 18, 16, 92, false, false, 0.5]], colors: { text: "#4a3236", nameColor: "#c0393f", dialogue: "#b8333b", italic: "#9a8588" } },
   { id: "retro-dot", name: "레트로 브라우저", outer: "#fbe3ef", inset: [52, 40, 56], paper: "#efe9ff", border: "3px solid #3b3346", radius: 14,
     band: [58, "#d4c6f6", "#3b3346"], bandKeep: true, rule: ["grid", "#ddd3fb"], pad: [92, 44, 44],
     pill: [13, 32, 360, "#ffffff", "#3b3346"], pillBorder: "2px solid #3b3346",
@@ -430,7 +403,9 @@ function themed(tpl, th) {
   themedCache.set(key, out);
   return out;
 }
-const TPL_RENAMED = { "wine-note": "navy-note" };
+// 0.11.0 그림 장식 배경 11가지를 뺌(사용자 11-28) → 고른 채였으면 비슷한 남은 배경으로 · [새 배경, 옛 이름]
+const TPL_GONE = {"sakura-letter":["pink-label","벚꽃 편지"],"sakura-hill":["pink-label","벚꽃 동산"],"pink-tree":["pink-grid","분홍 벚꽃 모눈"],"nap-cat":["simple-grid","모눈 고양이"],"bubble-cat":["cream-ruled","고양이 말풍선"],"gingham-berry":["berry","깅엄 딸기"],"cherry-gingham":["cherry-memo","체리 깅엄"],"autumn":["cream-ruled","단풍"],"tulip":["rose-double","튤립 카드"],"violet":["gingham-lilac","보라꽃"],"vintage-frame":["sparkle-frame","빈티지 액자"]};
+const TPL_RENAMED = { "wine-note": "navy-note", ...Object.fromEntries(Object.entries(TPL_GONE).map(([k, v]) => [k, v[0]])) };
 const getTpl = (st) => (st.bgMode === "tpl" ? themed(TPL[st.tpl] || TPL[TPL_RENAMED[st.tpl]] || TPL["plain-cream"], st.tplTheme) : null);
 
 // ───────────────────────── 구분선 ─────────────────────────
@@ -848,8 +823,6 @@ const TPL_GROUPS = [
   ["줄노트 · 편지지", ["plain-cream", "cream-ruled", "berry", "pink-label", "sky-label", "pink-grid", "rose-double", "gingham-lilac", "tape-grid", "spring-torn", "spring-grid", "spring-title"]],
   ["여백선 노트", ["margin-note", "yellow-margin", "legal-pad"]],
   ["도형 장식", ["heart-note", "mint-ornament", "sparkle-frame", "retro-window", "retro-dot", "folder-memo", "berry-field", "cherry-memo", "cherry-frame"]],
-  ["그림 장식", ["sakura-letter", "sakura-hill", "pink-tree", "nap-cat", "bubble-cat", "gingham-berry", "cherry-gingham", "autumn", "tulip", "violet",
-    "vintage-frame"]],
 ];
 {
   const listed = new Set(TPL_GROUPS.flatMap((g) => g[1]));
@@ -1211,6 +1184,8 @@ for (const [id, o] of Object.entries(saved.tplOverrides || {})) {
   const c = { ...tplFontBits(o), ...(okColor(o.color) ? { color: o.color.trim() } : {}) };
   if (Object.keys(c).length) { S.tplOverrides[id] = c; Object.assign(TEXT_TPLS[id], c); }
 }
+// 0.11.0 빠진 배경을 고른 채였으면 비슷한 배경으로 바꾸고, 발췌 창을 처음 열 때 한 번 알림
+if (S.style.bgMode === "tpl" && TPL_GONE[S.style.tpl]) { S.retiredTpl = TPL_GONE[S.style.tpl][1]; S.style.tpl = TPL_GONE[S.style.tpl][0]; }
 let saveTimer = 0;
 function persist() {
   marinara.clearTimeout(saveTimer);
@@ -1417,10 +1392,70 @@ function buildSection(msgEl) {
     || msgEl.querySelector(".mari-message-content");
   const paras = ptx.length ? ptx.flatMap((v) => toParas(v)) : content ? toParas(content) : blocks.flatMap((b) => toParas(b));
   if (!paras.length) paras.push(h("p", null, ""));
-  sec.append(h("div", { class: "mx-body", contenteditable: "true", spellcheck: "false", "aria-label": "발췌 본문" }, ...paras));
+  // 0.11.0 삽화: 메시지 안 갤러리 그림 → 메시지 끝 그림 칸(글 칸은 비움)
+  const seen = new Set();
+  const figs = [...msgEl.querySelectorAll('img[src*="/api/gallery/file/"]')].filter((im) => !im.closest(".mari-message-avatar") && !seen.has(im.src) && seen.add(im.src))
+    .map((im, i) => makeFig({ kind: "ill", src: im.src, key: "ill:" + i }));
+  sec.append(h("div", { class: "mx-body", contenteditable: "true", spellcheck: "false", "aria-label": "발췌 본문" }, ...paras, ...figs));
   if (tr || ptx.length) sec.dataset.tr = "dom";
   markDialogue(sec);
   return sec;
+}
+
+// ───────────────────────── 그림 칸 (0.11.0) ─────────────────────────
+// 소품 · 삽화를 발췌 카드에 넣는 칸. 위에 이름 칸과 같은 모양의 글 칸(비우면 안 보임) · 그 아래 그림.
+// 본문 글 칸이 아니라서 글자 편집은 안 됨 · 길게 누르면 위로 · 아래로 · 빼기 · 「메시지」 탭 「그림 넣기」에서 켜고 끄기 · 글 고치기
+function makeFig({ kind = "ill", src = "", caption = "", key = "" } = {}) {
+  const cap = h("div", { class: "mxh mxfig-cap", contenteditable: "false", hidden: !String(caption).trim() }, h("span", { class: "mxn" }, String(caption)));
+  const img = h("img", { class: "mxfig-img", src, alt: "", draggable: "false" });
+  const fig = h("figure", { class: "mxfig", contenteditable: "false", "data-kind": kind === "prop" ? "prop" : "ill", "data-key": key || kind }, cap, img);
+  // 그림이 다 오면(소품은 뜬 뒤에 들어옴) 높이를 맞추고, 보이는 쪽 사본을 다시 그림
+  img.addEventListener("load", () => { fitFig(fig); if (UI?.doc?.contains(fig)) { UI.pagesDirty = true; schedulePages(); } });
+  figHoldOnce();
+  return fig;
+}
+// 길게 누르기: 보이는 카드는 쪽 사본(복제)이라 그림 칸마다 걸지 않고 문서에서 한 번 받음
+let figHoldReady = false;
+function figHoldOnce() {
+  if (figHoldReady) return;
+  figHoldReady = true;
+  let hold = 0, at = null;
+  const stop = () => { marinara.clearTimeout(hold); hold = 0; at = null; };
+  document.addEventListener("pointerdown", (e) => {
+    const fig = e.target?.closest?.("figure.mxfig");
+    if (!fig || !UI || e.target.closest(".mxfig-tools")) return;
+    stop();
+    at = [e.clientX, e.clientY];
+    hold = marinara.setTimeout(() => { at = null; figTools(fig); }, 450);
+  }, true);
+  document.addEventListener("pointermove", (e) => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 8) stop(); }, true);
+  for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, stop, true);
+  document.addEventListener("contextmenu", (e) => { if (e.target?.closest?.("figure.mxfig") && UI) e.preventDefault(); }, true);
+}
+/** 그림 칸 높이를 줄 높이의 배수로(줄 노트 배경에서 다음 글이 줄에 맞게) */
+function fitFig(fig) {
+  if (!fig?.isConnected) return;
+  fig.style.minHeight = "";
+  const L = lineBoxPx(S.style);
+  const hgt = fig.offsetHeight;
+  if (L > 0 && hgt > 0) fig.style.minHeight = Math.ceil(hgt / L) * L + "px";
+}
+function figCaption(fig, text) {
+  const cap = fig.querySelector(".mxfig-cap");
+  if (!cap) return;
+  cap.querySelector(".mxn").textContent = text;
+  cap.hidden = !String(text).trim();
+  fitFig(fig);
+}
+function figTools(fig) {
+  document.querySelectorAll(".mxfig-tools").forEach((x) => x.remove());
+  const go = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); if (UI) snap(); fn(); bar.remove(); if (UI) { if (!UI.doc?.contains(fig)) UI.pageEdits = true; UI.dirty = true; UI.pagesDirty = true; schedulePages(); if (UI.tab === "msgs") renderTab(); } };
+  const bar = h("div", { class: "mxfig-tools", contenteditable: "false" },
+    h("button", { type: "button", onclick: go(() => { const p = fig.previousElementSibling; if (p) p.before(fig); }) }, "위로"),
+    h("button", { type: "button", onclick: go(() => { const n = fig.nextElementSibling; if (n) n.after(fig); }) }, "아래로"),
+    h("button", { type: "button", onclick: go(() => { fig.hidden = true; }) }, "빼기"),
+    h("button", { type: "button", onclick: (e) => { e.preventDefault(); e.stopPropagation(); bar.remove(); } }, "닫기"));
+  fig.append(bar);
 }
 
 // ───────────────────────── 저장된 번역문 ─────────────────────────
@@ -2005,6 +2040,7 @@ function paintTexture(card, st) {
 
 // 스타일 반영
 function applyStyle() {
+  marinara.setTimeout(() => UI?.doc?.querySelectorAll("figure.mxfig").forEach(fitFig), 0); // 0.11.0
   const st = S.style, card = UI.card, c = card.style;
   if (st.showModel && !UI.model && !st.modelCustom) refreshModel();
   const vars = {
@@ -2181,6 +2217,28 @@ function foldGroup(key, title, defOpen, build) {
   box.classList.add("mxc-group", "mxc-foldgroup");
   return box;
 }
+// 0.11.0 「메시지」 탭 「그림 넣기」: 발췌에 든 그림 칸마다 켜고 끄기 · 위에 붙는 글 칸 · 긴 소품 줄여 맞춤
+function figGroup(owner) {
+  const figs = [...(owner?.doc?.querySelectorAll("figure.mxfig") || [])];
+  if (!figs.length) return null;
+  const n = { prop: 0, ill: 0 };
+  const rows = figs.map((f) => {
+    const kind = f.dataset.kind === "prop" ? "prop" : "ill";
+    const label = `${kind === "prop" ? "소품" : "삽화"} ${++n[kind]}`;
+    const where = kind === "prop" ? "글 사이 · 그림으로 넣음" : "메시지 끝";
+    const on = h("input", { type: "checkbox", checked: !f.hidden, "aria-label": label + " 넣기" });
+    on.addEventListener("change", () => { if (UI !== owner) return; snap(); f.hidden = !on.checked; UI.dirty = true; schedulePages(); });
+    const cap = h("input", { type: "text", class: "mxc-txt mxc-figcap", value: f.querySelector(".mxfig-cap .mxn")?.textContent || "", placeholder: "제목(비우면 안 보여요)", "aria-label": label + " 제목" });
+    cap.addEventListener("input", () => { if (UI !== owner) return; figCaption(f, cap.value); UI.dirty = true; schedulePages(); });
+    const src = f.querySelector(".mxfig-img")?.getAttribute("src") || "";
+    return h("div", { class: "mxc-fig" },
+      h("span", { class: "mxc-figth", style: src ? `background-image:url("${src.replace(/"/g, "%22")}")` : "" }),
+      h("span", { class: "mxc-figtx" }, h("b", null, label), h("small", null, where)),
+      on, cap);
+  });
+  return group("그림 넣기 (이 메시지)", ...rows, row("긴 소품 줄여 맞춤", ctlToggle("figFit")),
+    h("p", { class: "mxc-note" }, "카드에서 그림을 길게 누르면 위로 · 아래로 · 빼기를 할 수 있어요."));
+}
 const group = (title, ...rows) => h("div", { class: "mxc-group" }, title ? h("div", { class: "mxc-gtitle" }, title) : null, ...rows);
 const btn = (label, onclick, cls = "") => h("button", { type: "button", class: "mxc-btn " + cls, onclick }, label);
 
@@ -2356,7 +2414,7 @@ async function renderTab() {
             renderTab();
           } }, "×"));
       }),
-      h("button", { type: "button", class: "mxc-bgadd", onclick: () => upInput.click() }, "+ 이미지 추가 (여러 장)"), upInput);
+      h("button", { type: "button", class: "mxc-bgadd", onclick: () => upInput.click() }, "이미지 추가 (여러 장)"), upInput);
     const mode = st.bgMode;
     const tplCard = (t0) => {
       const t = themed(t0, st.tplTheme);
@@ -2445,7 +2503,7 @@ async function renderTab() {
     body.append(group(null,
       h("p", { class: "mxc-note" }, "캐릭터 이름처럼 바꾸고 싶은 말을 적고 적용을 누르면 본문과 이름이 한 번에 바뀌어요. 바꾼 뒤에도 본문을 직접 고칠 수 있어요."),
       list,
-      h("div", { class: "mxc-inline" }, btn("+ 줄 추가", () => { S.rules.push({ from: "", to: "" }); persist(); drawRules(); })),
+      h("div", { class: "mxc-inline" }, btn("줄 추가", () => { S.rules.push({ from: "", to: "" }); persist(); drawRules(); })),
       row("조사 자동 맞춤 (은/는, 이/가…)", josa),
       row("발췌 열 때마다 자동 적용", auto),
       h("div", { class: "mxc-inline" }, btn("본문에 적용", () => {
@@ -2469,9 +2527,10 @@ async function renderTab() {
           snap(); s.remove(); renderTab();
         } }, "×")))),
       h("div", { class: "mxc-inline" },
-        btn("+ 앞 메시지", () => addAdjacent(-1)),
-        btn("+ 뒤 메시지", () => addAdjacent(1))),
+        btn("앞 메시지 더하기", () => addAdjacent(-1)),
+        btn("뒤 메시지 더하기", () => addAdjacent(1))),
       h("p", { class: "mxc-note" }, "앞뒤 메시지는 채팅 화면에 불러와져 있어야 추가돼요."),
+      figGroup(owner),
       h("div", { class: "mxc-inline" }, btn("원문으로 되돌리기", () => {
         if (!confirm("꾸미기와 수정한 내용을 모두 지우고 원문으로 되돌릴까요?")) return;
         snap();
@@ -2595,7 +2654,7 @@ async function dividerGroup() {
     h("div", { class: "mxc-divgrid mxc-divgrid-img" }, Object.entries(ASSETS).filter(([, a]) => a.k === "dc" || a.k === "dr").map(([n]) => pick("bimg:" + n))),
     h("div", { class: "mxc-gtitle" }, "내 구분선 이미지"),
     mine.length ? h("div", { class: "mxc-divgrid" }, mine.map((m) => pick("img:" + m.key))) : h("p", { class: "mxc-note" }, "배경이 투명한 가로로 긴 PNG를 올려 주세요. 여러 장을 한 번에 올릴 수 있어요."),
-    h("div", { class: "mxc-inline" }, btn("+ 구분선 이미지 추가", () => up.click()), up),
+    h("div", { class: "mxc-inline" }, btn("구분선 이미지 추가", () => up.click()), up),
     editor,
     row("대사 색 따라가기", autoT),
     colorRow,
@@ -2725,7 +2784,7 @@ async function stickerTab(body) {
         const mine = Object.entries(TEXT_TPLS).filter(([, T]) => T.user);
         return [
           mine.length ? h("div", { class: "mxc-txtpl" }, mine.map(tplBtn)) : h("p", { class: "mxc-note" }, "아직 없어요. 아래 버튼으로 JSON 파일을 올려서 추가해요. 저장소의 examples 폴더에 예시 파일이 있어요."),
-          h("div", { class: "mxc-inline" }, btn("+ 템플릿 추가 (JSON)", () => tplUp.click()), tplUp),
+          h("div", { class: "mxc-inline" }, btn("템플릿 추가 (JSON)", () => tplUp.click()), tplUp),
           h("p", { class: "mxc-note" }, "양식은 README에, 예시 파일은 저장소의 examples 폴더에 있어요."),
         ];
       })),
@@ -2771,11 +2830,26 @@ function addAdjacent(dir) {
 }
 
 // ───────────────────────── 이미지 만들기 ─────────────────────────
-function prepClone(node) {
+function prepClone(node, forExport = false) {
   const c = node.cloneNode(true);
   c.classList.remove("mx-editing");
   c.querySelectorAll(".mx-body").forEach((body) => body.replaceWith(...body.childNodes));
   c.querySelectorAll(".mx-hrsel").forEach((x) => x.classList.remove("mx-hrsel"));
+  // 0.11.0 그림 칸: 저장용 복제에서는 <img> 대신 같은 크기 배경 칸(복제한 그림이 덜 풀린 채 찍히는 일 없게) · 도구 줄 · 뺀 칸은 안 찍음
+  const figSrc = forExport ? [...node.querySelectorAll("img.mxfig-img")] : [];
+  // 주소로 받은 그림(삽화)은 저장 그림에서 빈칸이 됨(복제 · 바깥 주소 그림을 다시 받다 놓침) → 이미 받아 둔 그림을 캔버스로 옮겨 data 주소로
+  if (forExport) c.querySelectorAll("img.mxfig-img").forEach((im, i) => {
+    const o = figSrc[i];
+    const src = im.getAttribute("src") || "";
+    if (!o || /^data:/i.test(src) || !o.complete || !o.naturalWidth) return;
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = o.naturalWidth; cv.height = o.naturalHeight;
+      cv.getContext("2d").drawImage(o, 0, 0);
+      im.setAttribute("src", cv.toDataURL("image/png"));
+    } catch { /* 다른 주소 그림이면 그대로 */ }
+  });
+  c.querySelectorAll(".mxfig-tools, figure.mxfig[hidden]").forEach((x) => x.remove());
   c.style.transform = "";
   c.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
   c.querySelectorAll("[spellcheck]").forEach((e) => e.removeAttribute("spellcheck"));
@@ -2791,6 +2865,19 @@ function prepClone(node) {
   return c;
 }
 
+/** 0.11.0 한 장보다 큰 그림 칸을 「긴 소품 줄여 맞춤」이면 그림만 줄여 맞춤 · 맞췄으면 true */
+function shrinkFig(page, b, H) {
+  if (!S.style.figFit || b?.el?.tagName !== "FIGURE") return false;
+  const img = b.el.querySelector(".mxfig-img");
+  if (!img) return false;
+  b.el.style.minHeight = "";
+  const extra = page.pg.scrollHeight - H;
+  if (extra <= 0) return true;
+  const nh = Math.floor(img.offsetHeight - extra - 2);
+  if (nh < 80) return false;
+  Object.assign(img.style, { height: nh + "px", width: "auto", maxWidth: "100%", marginInline: "auto" });
+  return page.pg.scrollHeight <= H + 0.5;
+}
 function buildPages(host) {
   const st = S.style;
   const base = prepClone(UI.card);
@@ -2872,7 +2959,7 @@ function buildPages(host) {
     if (!over(cur)) continue;
     const rest = splitParagraph(cur, b);
     if (rest) { blocks.splice(index + 1, 0, rest); cur.full = true; continue; }
-    if (cur.items.length === 1) { cur.pg.style.height = "auto"; cur.full = true; continue; }
+    if (cur.items.length === 1) { if (!shrinkFig(cur, b, H)) cur.pg.style.height = "auto"; cur.full = true; continue; }
     unplace(cur, b);
     const carry = [];
     const last = cur.items[cur.items.length - 1];
@@ -2880,7 +2967,7 @@ function buildPages(host) {
     cur = newPage(false);
     for (const c of carry) place(cur, c);
     place(cur, b);
-    if (over(cur)) { cur.pg.style.height = "auto"; cur.full = true; }
+    if (over(cur)) { if (!shrinkFig(cur, b, H)) cur.pg.style.height = "auto"; cur.full = true; }
   }
   if (foot && !foot.hidden) {
     cur.pg.querySelector(".mx-inner").append(foot);
@@ -3007,13 +3094,20 @@ async function makeImages() {
     const prefix = `발췌_${name}_${stamp()}`;
     const scale = 1;
     // Freeze exactly the pages shown in the preview before the first asynchronous export.
-    const snapshots = selected.map(item => ({ index: item.index, page: prepClone(item.page) }));
+    const snapshots = selected.map(item => ({ index: item.index, page: prepClone(item.page, true) }));
     for (const item of snapshots) { item.page.style.transform = ""; host.append(item.page); }
+    // 0.11.0 그림 칸: 복제한 그림이 다 풀린 뒤에 찍고, 웹킷(사파리)은 첫 번에 그림을 빠뜨려서 그림 칸이 있는 장은 같은 설정으로 한 번 먼저 찍어 데움
+    const figImgs = snapshots.flatMap((it) => [...it.page.querySelectorAll("img.mxfig-img")]);
+    if (figImgs.length) {
+      await Promise.all(figImgs.map((im) => (im.complete && im.naturalWidth ? null : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); marinara.setTimeout(r, 4000); }))));
+      await Promise.all(figImgs.map((im) => im.decode?.().catch(() => {})));
+    }
     const shareFiles = isIOS() ? [] : null;
     for (let i = 0; i < snapshots.length; i++) {
       if (UI !== owner) return;
       toast(`저장 중… ${i + 1} / ${snapshots.length}장`, 0);
       const item = snapshots[i];
+      if (item.page.querySelector("img.mxfig-img")) await H2I.toBlob(item.page, { pixelRatio: scale, fontEmbedCSS: css, cacheBust: false }).catch(() => {});
       const blob = await H2I.toBlob(item.page, { pixelRatio: scale, fontEmbedCSS: css, cacheBust: false });
       if (UI !== owner) return;
       if (!blob) throw new Error("이미지 생성 결과가 비어 있어요.");
@@ -3151,6 +3245,12 @@ async function warmUp(ui) {
   ui.warmLog = `글꼴 ${Math.round(w1 - w0)} · 페이지 ${Math.round(wp - w1)}(${ui.pages?.length || 0}장, 문단 ${ui.doc.querySelectorAll("p").length}개, ${ui.doc.textContent.length}자) · 그림 ${Math.round(w2 - wp)} · 탭 ${Math.round(performance.now() - w2)}`;
 }
 function openEditorNow(msgEl) {
+  if (S.retiredTpl) {
+    const was = S.retiredTpl;
+    S.retiredTpl = "";
+    persist();
+    marinara.setTimeout(() => toast(`고른 배경 「${was}」이 빠져서 「${TPL[S.style.tpl]?.name || "비슷한 배경"}」로 바꿨어요`, 4200), 700);
+  }
   closeEditor(true);
   if (staleRoot) { staleRoot.remove(); staleRoot = null; }
   const doc = h("div", { class: "mx-doc", contenteditable: "false", spellcheck: "false" });
