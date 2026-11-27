@@ -1,4 +1,4 @@
-// 발췌기 v0.11.0
+// 발췌기 v0.11.1
 // 메시지 아래 가위 아이콘 → 그 턴을 꾸며서 이미지로 저장
 // 이미지 변환: html-to-image 1.11.11 (MIT, https://github.com/bubkoo/html-to-image) 내장
 
@@ -1405,10 +1405,10 @@ function buildSection(msgEl) {
 // ───────────────────────── 그림 칸 (0.11.0) ─────────────────────────
 // 소품 · 삽화를 발췌 카드에 넣는 칸. 위에 이름 칸과 같은 모양의 글 칸(비우면 안 보임) · 그 아래 그림.
 // 본문 글 칸이 아니라서 글자 편집은 안 됨 · 길게 누르면 위로 · 아래로 · 빼기 · 「메시지」 탭 「그림 넣기」에서 켜고 끄기 · 글 고치기
-function makeFig({ kind = "ill", src = "", caption = "", key = "" } = {}) {
+function makeFig({ kind = "ill", src = "", caption = "", key = "", suggest = "" } = {}) {
   const cap = h("div", { class: "mxh mxfig-cap", contenteditable: "false", hidden: !String(caption).trim() }, h("span", { class: "mxn" }, String(caption)));
   const img = h("img", { class: "mxfig-img", src, alt: "", draggable: "false" });
-  const fig = h("figure", { class: "mxfig", contenteditable: "false", "data-kind": kind === "prop" ? "prop" : "ill", "data-key": key || kind }, cap, img);
+  const fig = h("figure", { class: "mxfig", contenteditable: "false", "data-kind": kind === "prop" ? "prop" : "ill", "data-key": key || kind, "data-suggest": String(suggest || "").slice(0, 60) || null }, cap, img);
   // 그림이 다 오면(소품은 뜬 뒤에 들어옴) 높이를 맞추고, 보이는 쪽 사본을 다시 그림
   img.addEventListener("load", () => { fitFig(fig); if (UI?.doc?.contains(fig)) { UI.pagesDirty = true; schedulePages(); } });
   figHoldOnce();
@@ -2228,8 +2228,11 @@ function figGroup(owner) {
     const where = kind === "prop" ? "글 사이 · 그림으로 넣음" : "메시지 끝";
     const on = h("input", { type: "checkbox", checked: !f.hidden, "aria-label": label + " 넣기" });
     on.addEventListener("change", () => { if (UI !== owner) return; snap(); f.hidden = !on.checked; UI.dirty = true; schedulePages(); });
-    const cap = h("input", { type: "text", class: "mxc-txt mxc-figcap", value: f.querySelector(".mxfig-cap .mxn")?.textContent || "", placeholder: "제목(비우면 안 보여요)", "aria-label": label + " 제목" });
+    // 소품은 뽑은 제목을 안내 글로만 보여 주고(기본 비움 · 소품 안 제목과 겹쳐 보여서) 누르면 채움
+    const sug = f.dataset.suggest || "";
+    const cap = h("input", { type: "text", class: "mxc-txt mxc-figcap", value: f.querySelector(".mxfig-cap .mxn")?.textContent || "", placeholder: sug || "제목(비우면 안 보여요)", "aria-label": label + " 제목" });
     cap.addEventListener("input", () => { if (UI !== owner) return; figCaption(f, cap.value); UI.dirty = true; schedulePages(); });
+    if (sug) cap.addEventListener("focus", () => { if (UI !== owner || cap.value) return; cap.value = sug; figCaption(f, sug); UI.dirty = true; schedulePages(); });
     const src = f.querySelector(".mxfig-img")?.getAttribute("src") || "";
     return h("div", { class: "mxc-fig" },
       h("span", { class: "mxc-figth", style: src ? `background-image:url("${src.replace(/"/g, "%22")}")` : "" }),
@@ -2841,12 +2844,16 @@ function prepClone(node, forExport = false) {
   if (forExport) c.querySelectorAll("img.mxfig-img").forEach((im, i) => {
     const o = figSrc[i];
     const src = im.getAttribute("src") || "";
-    if (!o || /^data:/i.test(src) || !o.complete || !o.naturalWidth) return;
+    if (!o || !src || !o.complete || !o.naturalWidth || !o.offsetWidth) return;
     try {
       const cv = document.createElement("canvas");
       cv.width = o.naturalWidth; cv.height = o.naturalHeight;
-      cv.getContext("2d").drawImage(o, 0, 0);
+      const x = cv.getContext("2d");
+      const r = (parseFloat(getComputedStyle(o).borderTopLeftRadius) || 0) * (o.naturalWidth / o.offsetWidth);
+      if (r > 0) { x.beginPath(); x.roundRect ? x.roundRect(0, 0, cv.width, cv.height, r) : x.rect(0, 0, cv.width, cv.height); x.clip(); }
+      x.drawImage(o, 0, 0);
       im.setAttribute("src", cv.toDataURL("image/png"));
+      im.style.borderRadius = "0";
     } catch { /* 다른 주소 그림이면 그대로 */ }
   });
   c.querySelectorAll(".mxfig-tools, figure.mxfig[hidden]").forEach((x) => x.remove());
