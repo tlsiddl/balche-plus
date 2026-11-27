@@ -1,4 +1,4 @@
-// 발췌기 v0.11.1
+// 발췌기 v0.12.0
 // 메시지 아래 가위 아이콘 → 그 턴을 꾸며서 이미지로 저장
 // 이미지 변환: html-to-image 1.11.11 (MIT, https://github.com/bubkoo/html-to-image) 내장
 
@@ -21,7 +21,7 @@ const DEFAULT_STYLE = {
   radius: 0, showName: true, nameStyle: "line", showAvatar: false,
   title: "", footer: "", divider: "line", showChar: false, showModel: false, modelCustom: "", showMarinara: false, footAlign: "right",
   ratio: "free", scale: 1, decoColor: "#ffe066", texGrain: 0, texCrumple: 0, texKraft: 0,
-  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false,
+  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false, tplWeather: true,
 };
 
 const J = "https://cdn.jsdelivr.net/gh/";
@@ -118,6 +118,9 @@ const ASSETS = {
 const svgWrap = (vb, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="100%" style="display:block;overflow:visible">${inner}</svg>`;
 
 const M = {};
+// 0.12.0 떡메 장식: 리본 낙서(선) · 밤하늘(구름 낙서 둘 + 점 별)
+M.ribbon = (tpl) => svgWrap("0 0 92 40", `<path d="M46 18C36 4 18 4 18 15C18 26 36 24 46 18ZM46 18C56 4 74 4 74 15C74 26 56 24 46 18ZM46 18L36 38M46 18L57 37" fill="none" stroke="${tpl.ribbon || "#E07A66"}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="18" r="3.4" fill="none" stroke="${tpl.ribbon || "#E07A66"}" stroke-width="1.6"/>`);
+M.nightSky = () => svgWrap("0 0 170 80", `<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.6" stroke-linecap="round"><path d="M22 52h40a12 12 0 0 0 1-24 16 16 0 0 0-31 4 10 10 0 0 0-10 20Z"/><path d="M92 34h30a9 9 0 0 0 1-18 12 12 0 0 0-23 3 7.5 7.5 0 0 0-8 15Z"/></g><g fill="rgba(255,255,255,.75)"><circle cx="140" cy="54" r="1.6"/><circle cx="154" cy="22" r="1.1"/><circle cx="78" cy="10" r="1.3"/><circle cx="8" cy="20" r="1"/><circle cx="118" cy="66" r="1.2"/><circle cx="162" cy="44" r=".9"/></g>`);
 M.sakuraG = (c = "#f5a9bd") => {
   const petals = [0, 72, 144, 216, 288].map((a) =>
     `<path transform="rotate(${a} 12 12)" d="M12 12C9.2 10.2 8.2 6 10.2 3.3L12 4.9L13.8 3.3C15.8 6 14.8 10.2 12 12Z"/>`).join("");
@@ -817,11 +820,122 @@ async function saveImageFile(store, f, maxSide) {
   return key;
 }
 
+// ───────────────────────── 0.12.0 떡메모지 7장 (디자이너 BU · 사용자 11-28 고름) ─────────────────────────
+// 시안은 폰 393폭 → 템플릿 단위(720폭)로 약 1.83배. 색은 정리표 그대로.
+//  새 칸: rule ["dots"] 점선 줄 · stack 떡 옆면 · bandText 띠 안 양쪽 글씨 · plate 안쪽 판(점선 테두리) · toFrom 받는 · 보내는 사람
+//         cloudTop 구름 윗변 · today 요일 · 날씨 머리 · photoTop 맨 위 사진 칸 · glue 풀칠 띠 · tornTop 찢긴 윗변 · headText 머리 글씨
+//  dyn: 고른 메시지의 §RP 날짜 · 날씨 · 이름을 읽음(tplCtx)
+TEMPLATES.push(
+  { id: "bu-memo", name: "MEMO 색띠", foot: { left: "NO. 214", right: "{Y}.{M}.{D}", color: "#808894", y: 26 }, dyn: true, outer: "#E6E8EB", inset: [40, 36, 64], paper: "#FFFFFF", radius: 22,
+    band: [84, "#F9F0C8"], bandKeep: true, bandText: { left: "MEMO", right: "DATE {Y} . {M} . {D}", color: "#3E6FA6" },
+    rule: ["dots", "#C6D9EF"], stack: "#F1E6B1", pad: [132, 60, 72], dyn: true,
+    colors: { text: "#262B33", nameColor: "#262B33", dialogue: "#3E6FA6", italic: "#808894" } },
+  { id: "bu-tofrom", name: "To. From. 편지", outer: "#F7F5F0", inset: [48, 44, 60], paper: "#FFE6DE", scallop: 13,
+    shadow: [0, 9, "#F6C6B9"], plate: { inset: 22, color: "#FFFFFF", radius: 11, dash: [2.2, "#EE9F8E", 5.5, 7.3] },
+    rule: ["dots", "#F8D7CE"], ribbon: "#E07A66", decos: [["ribbon", "tc", 0, 4, 92]],
+    toFrom: { color: "#D46A57", line: "#EE9F8E" }, pad: [150, 70, 128], dyn: true,
+    colors: { text: "#33292A", nameColor: "#D46A57", dialogue: "#D46A57", italic: "#9A8885" } },
+  { id: "bu-cloud", name: "구름 다이컷", foot: { left: "NO. 214", right: "{Y}.{M}.{D}", color: "#7D8898", y: 26 }, dyn: true, outer: "#D3E5F7", inset: [96, 40, 60], paper: "#FFFFFF", radiusCss: [0, 0, 26, 26],
+    border: "2.2px solid #8DB5E0", shadow: [0, 11, "#A9C8EA"], cloudTop: { stroke: "#8DB5E0", fill: "#FFFFFF" },
+    rule: ["grid", "#E6EEF8"], cls: "tpl-namepill", pad: [64, 58, 64],
+    colors: { text: "#232B36", nameColor: "#3E6FA6", dialogue: "#3E6FA6", italic: "#7D8898" } },
+  { id: "bu-today", name: "TODAY", foot: { left: "NO. 214", right: "{Y}.{M}.{D}", color: "#808894", y: 26 }, dyn: true, outer: "#EEF2F7", inset: [40, 36, 64], paper: "#FCFBF7", radius: 18, border: "1.6px solid #C6D9EF",
+    stack: "#E3EBF5", today: { color: "#3E6FA6", ring: "#C6D9EF", fill: "#F2988A", icon: "#6E9CCB" },
+    rule: ["dots", "#CFDDED"], pad: [222, 60, 72], dyn: true,
+    colors: { text: "#262B33", nameColor: "#262B33", dialogue: "#3E6FA6", italic: "#808894" } },
+  { id: "bu-photo", name: "사진 떡메", foot: { left: "PHOTO MEMO", right: "{Y}.{M}.{D}", color: "#7D8898", y: 26 }, dyn: true, outer: "#F6F4EE", inset: [40, 36, 64], paper: "#EEF5FB", radius: 15, stack: "#CFE2F3",
+    photoTop: { frame: "#FFFFFF", border: "#CFE0F0", radius: 7, color: "#7D8898", foot: "PHOTO MEMO" },
+    rule: ["lines", "#CFE0F0"], pad: [72, 60, 104], dyn: true,
+    colors: { text: "#232B36", nameColor: "#232B36", dialogue: "#3E6FA6", italic: "#7D8898" } },
+  { id: "bu-tear", name: "찢어 쓰는 떡메", foot: { left: "NO. 214", right: "{Y}.{M}.{D}", color: "#958A88", y: 26 }, dyn: true, outer: "#F7F3EE", inset: [40, 36, 56], paper: "#FDFEFF",
+    glue: { h: 56, top: "#F2A090", bottom: "#F7BCAF", left: "NOTE PAD", right: "No.214", color: "#FFFFFF" }, tornTop: true,
+    shadow: [0, 7, "#F1E4DF"], rule: ["dots", "#F3CFC6"], pad: [112, 60, 72],
+    colors: { text: "#2D2A2B", nameColor: "#2D2A2B", dialogue: "#3E6FA6", italic: "#958A88" } },
+  { id: "bu-night", name: "밤 떡메", foot: { left: "NO. 214", right: "{Y}.{M}.{D}", color: "#9399A1", y: 26 }, dyn: true, outer: "#1F2124", inset: [40, 36, 64], paper: "#34373C", radius: 22, stack: "#2A2C30",
+    headText: { text: "NIGHT MEMO", color: "#F5EBBC" }, rule: ["dots", "rgba(255,255,255,.28)"], decos: [["nightSky", "tr", 34, 22, 170]],
+    pad: [118, 60, 72],
+    colors: { text: "#ECEDEF", nameColor: "#ECEDEF", dialogue: "#F5EBBC", italic: "#9399A1" } },
+);
+
+// ───────────────────────── 0.12.0 문구 5장 (디자이너 BR · 사용자 11-28 고름) ─────────────────────────
+//  새 칸: foot 아래 한 줄 · topText 위 한 줄(종이 밖이면 y<0) · hrules 가로줄 [y(음수면 아래에서), 두께, 색, "dash"] · zigzag 위아래 톱니
+//         barcode 바코드 · win 창 제목 막대 · progress 아래 진행 막대
+TEMPLATES.push(
+  { id: "br-magazine", name: "매거진", outer: "#FFFFFF", paper: "#FFFFFF", pad: [150, 56, 120], dyn: true, cls: "tpl-mag",
+    hrules: [[34, 9, "#1B1B1B"], [104, 2, "#1B1B1B"], [-60, 9, "#1B1B1B"]],
+    topText: { y: 52, left: "ISSUE 214", mid: "EXCERPT", right: "{MON}. {D} · {Y}", color: "#1B1B1B" },
+    foot: { left: "NORTH OBSERVATORY", right: "— 03 —", color: "#1B1B1B", y: 26 },
+    colors: { text: "#1B1B1B", nameColor: "#1B1B1B", dialogue: "#1B1B1B", italic: "#777777" } },
+  { id: "br-window", name: "레트로 창 (문구)", outer: "#EBECFB", inset: [80, 40, 56], paper: "#F5F5FD", border: "2.6px solid #2B2D4A", radius: 15,
+    shadow: [15, 15, "#B9BEEE"], band: [62, "#DCDDF8", "#2B2D4A"], bandKeep: true, dyn: true,
+    win: { file: "excerpt_214.txt", line: "#2B2D4A", dot: "#2B2D4A" }, progress: { line: "#2B2D4A", fill: "#4B55A8", page: "p.03" },
+    topText: { y: -46, left: "C:\\NOTES\\NORTH · {Y}.{M}.{D}", color: "#6E7194" }, pad: [104, 52, 104],
+    colors: { text: "#2B2D4A", nameColor: "#2B2D4A", dialogue: "#4B55A8", italic: "#6E7194" } },
+  { id: "br-index", name: "색인 카드", outer: "#DCE5DA", inset: [40, 36, 56], paper: "#FFFFFF", shadowCss: "0 2px 10px rgba(60,70,60,.12)",
+    hrules: [[117, 2.6, "#D2574F"]], rule: ["lines", "#BFD6E6"], topText: { y: 70, right: "No. 214", color: "#D2574F" },
+    foot: { left: "NORTH OBSERVATORY", right: "{Y}.{M}.{D}", color: "#7E8680", y: 26 }, pad: [150, 52, 96], dyn: true,
+    colors: { text: "#2A2E2B", nameColor: "#2A2E2B", dialogue: "#2F6E8F", italic: "#7E8680" } },
+  { id: "br-receipt", name: "영수증", outer: "#E4E4E1", inset: [56, 64, 56], paper: "#FFFFFF", shadowCss: "0 2px 10px rgba(0,0,0,.10)", zigzag: [18, 9],
+    topText: { y: 42, mid: "NORTH OBSERVATORY", color: "#262626" }, cls: "tpl-receipt", dyn: true,
+    hrules: [[96, 2.6, "#9A9A9A", "dash"], [-300, 2.6, "#9A9A9A", "dash"]],
+    rows: [{ y: 112, left: "DATE", right: "{Y}.{M}.{D}" }, { y: 140, left: "RECEIPT", right: "#000214" }, { y: -284, left: "ITEMS", right: "1" }, { y: -256, left: "TOTAL", right: "1 SCENE" }],
+    barcode: { text: "THANK YOU · COME AGAIN" }, pad: [188, 52, 320],
+    colors: { text: "#262626", nameColor: "#262626", dialogue: "#262626", italic: "#8A8A8A" } },
+  { id: "br-spring", name: "스프링 노트 (모눈)", outer: "#E9EBF2", inset: [56, 30, 30], paper: "#FFFFFF", border: "1.6px solid #D8DBE6", radius: 7,
+    rings: "#E9EBF2", rule: ["grid", "#EEF0F6"], pad: [96, 40, 72], padNT: 60, titleBox: [24, 40, "#3D4A8A", "#2F3870"], dyn: true,
+    foot: { left: "{Y}.{M}.{D}", right: "p. 03", color: "#7C8096", y: 22 },
+    colors: { text: "#2A2F45", nameColor: "#2A2F45", dialogue: "#3D4A8A", italic: "#7C8096" } },
+);
+
+// 0.12.0 고른 메시지에서 읽는 것: 마지막 §RP 날짜 · 날씨 · 이름(받는 사람 = 내 이름 · 보내는 사람 = 캐릭터)
+const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
+/** 날씨 말 → 해 · 구름 · 비 · 눈 (여러 말이면 앞에서 처음 맞는 말 · 없으면 "") */
+function weatherKind(text) {
+  const t = String(text || "").toLowerCase();
+  const table = [["sun", ["맑음", "맑", "화창", "쾌청", "clear", "sunny"]], ["cloud", ["흐림", "흐리", "구름", "cloudy", "overcast"]], ["rain", ["비", "소나기", "장마", "rain", "shower"]], ["snow", ["눈", "진눈깨비", "snow", "sleet"]]];
+  let best = null;
+  for (const [kind, words] of table) for (const w of words) {
+    const i = t.indexOf(w);
+    if (i >= 0 && (!best || i < best.i || (i === best.i && w.length > best.len))) best = { i, kind, len: w.length };
+  }
+  return best ? best.kind : "";
+}
+/** 글에서 마지막 §RP 태그 → { y, m, d, wd(0=월), weather } · 날짜가 이상하면 null */
+function rpTagOf(text) {
+  const all = [...String(text || "").matchAll(/§\s*RP\s*[|｜]([^§\n]*)§/gi)];
+  if (!all.length) return null;
+  const parts = all[all.length - 1][1].split(/[|｜]/).map((x) => x.trim());
+  const dm = /^(\d{4}|\d{2})\s*(?:년|[.\-/])?\s*(\d{1,2})\s*(?:월|[.\-/])?\s*(\d{1,2})/.exec(parts[0] || "");
+  let date = null;
+  if (dm) {
+    const y = dm[1].length === 2 ? 2000 + Number(dm[1]) : Number(dm[1]);
+    const dt = new Date(y, Number(dm[2]) - 1, Number(dm[3]));
+    if (dt.getMonth() === Number(dm[2]) - 1) date = dt;
+  }
+  return { date, weather: parts.length >= 4 ? parts[parts.length - 1] : "" };
+}
+function tplCtx(card) {
+  const live = UI && card === UI.card;
+  const tag = live ? rpTagOf(UI.doc?.textContent || "") : null;
+  const d = tag?.date || new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  const secs = live ? [...UI.doc.querySelectorAll("section.mxs")] : [];
+  const nm = (s) => (s?.querySelector(".mxh .mxn")?.textContent || "").trim();
+  const me = nm(secs.find((s) => s.dataset.role === "user"));
+  const them = nm(secs.find((s) => s.dataset.role !== "user"));
+  return { Y: String(d.getFullYear()), M: two(d.getMonth() + 1), D: two(d.getDate()), MON: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()], wd: (d.getDay() + 6) % 7,
+    weather: live && S.style.tplWeather !== false ? weatherKind(tag?.weather || "") : "", me: live ? me : "나", them: live ? them : "캐릭터",
+    ill: live ? ([...UI.doc.querySelectorAll('figure.mxfig[data-kind="ill"]')].find((x) => !x.hidden)?.querySelector(".mxfig-img")?.getAttribute("src") || "") : "" };
+}
+const fillCtx = (s, c) => String(s || "").replace(/\{(Y|M|D|MON)\}/g, (_, k) => c[k] ?? "");
+
 const TPL = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
 const TPL_GROUPS = [
   ["심플", ["simple-grid", "simple-lines", "navy-grid", "navy-note", "editorial"]],
   ["줄노트 · 편지지", ["plain-cream", "cream-ruled", "berry", "pink-label", "sky-label", "pink-grid", "rose-double", "gingham-lilac", "tape-grid", "spring-torn", "spring-grid", "spring-title"]],
   ["여백선 노트", ["margin-note", "yellow-margin", "legal-pad"]],
+  ["떡메모지", ["bu-memo", "bu-tofrom", "bu-cloud", "bu-today", "bu-photo", "bu-tear", "bu-night"]],
+  ["문구", ["br-magazine", "br-window", "br-index", "br-receipt", "br-spring"]],
   ["도형 장식", ["heart-note", "mint-ornament", "sparkle-frame", "retro-window", "retro-dot", "folder-memo", "berry-field", "cherry-memo", "cherry-frame"]],
 ];
 {
@@ -837,12 +951,13 @@ const lineBoxPx = (st) => Math.round(st.fontSize * st.lineHeight);
 
 // 카드 하나에 템플릿을 칠한다 (편집 카드, 미리보기 썸네일 공용)
 function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
-  const memo = tpl ? JSON.stringify([tpl.id, st.tplTheme, st.width, st.fontSize, st.lineHeight, hasTitle, !!st.hideTplDecos,
+  const tctx = tpl?.dyn ? tplCtx(card) : null; // 0.12.0
+  const memo = tpl ? JSON.stringify([tctx, tpl.id, st.tplTheme, st.width, st.fontSize, st.lineHeight, hasTitle, !!st.hideTplDecos,
     (st.tplPick || {})[tpl.id], st.tplPickSide, st.tplPickCorners]) : "none";
   if (card._tplMemo === memo) return;
   card._tplMemo = memo;
   // 장식(그림·틀)은 글자 크기와 무관 → 장식 조건이 같으면 그대로 두고 줄·여백만 다시 계산
-  const decoKey = tpl ? JSON.stringify([tpl.id, st.tplTheme, st.width, hasTitle, !!st.hideTplDecos, (st.tplPick || {})[tpl.id], st.tplPickSide, st.tplPickCorners]) : "none";
+  const decoKey = tpl ? JSON.stringify([tctx, tpl.id, st.tplTheme, st.width, hasTitle, !!st.hideTplDecos, (st.tplPick || {})[tpl.id], st.tplPickSide, st.tplPickCorners]) : "none";
   const reuseDeco = card._decoKey === decoKey;
   card._decoKey = decoKey;
   if (!reuseDeco) inner.querySelectorAll(":scope > .mxt").forEach((e) => e.remove());
@@ -860,7 +975,7 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
   card.classList.add("tpl");
   card.classList.toggle("ruled", !!tpl.rule);
   card.classList.toggle("title-rule", !!tpl.titleRule);
-  card.classList.toggle("lined", tpl.rule?.[0] === "lines");
+  card.classList.toggle("lined", tpl.rule?.[0] === "lines" || tpl.rule?.[0] === "dots");
   // 템플릿 전용 모양 (예: 에디토리얼)
   if (card.dataset.tplcls !== (tpl.cls || "")) {
     if (card.dataset.tplcls) card.classList.remove(card.dataset.tplcls);
@@ -913,6 +1028,16 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
       pad[2] = Math.max(pad[2], Math.round(H * 0.62));
     }
   }
+  let photo = null;
+  if (UI && card === UI.card) {
+    UI.doc?.querySelectorAll("figure.mxfig[data-phototop]").forEach((f) => f.removeAttribute("data-phototop"));
+    if (tpl.photoTop && tctx?.ill) {
+      const f = [...UI.doc.querySelectorAll('figure.mxfig[data-kind="ill"]')].find((x) => !x.hidden);
+      if (f) { f.dataset.phototop = "1"; photo = { src: tctx.ill, h: 300 }; pad[0] = Math.max(pad[0], 44 + 14 + 300 + 10 + 34 + 10 + 40); }
+    }
+  } else if (tpl.photoTop && !card.closest?.(".mxc-host, .mxc-pagelist")) photo = { src: "", h: 300 };
+  if (photo && !photo.src) photo = null;
+  card.classList.toggle("phototop", !!photo);
   const showBand = tpl.band && (hasTitle || tpl.bandKeep || !(tpl.titleMode === "band" || tpl.pill));
   const layers = [];
   if (showBand && tpl.band[2]) layers.push({ img: `linear-gradient(${tpl.band[2]},${tpl.band[2]})`, size: `100% 3px`, pos: `0 ${P(tpl.band[0])}`, rep: "no-repeat", org: "padding-box", clip: "padding-box" });
@@ -925,6 +1050,14 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
     const lw = st.thumbLine || 1;
     layers.push({ img: `linear-gradient(to bottom, transparent ${L - lw}px, ${c} ${L - lw}px)`, size: `100% ${L}px`, pos: `0 ${-shift}px`, rep: tpl.rule[2] === "full" ? "repeat" : "repeat-y", org: "content-box", clip: tpl.rule[2] === "full" ? "padding-box" : "content-box" });
   }
+  if (tpl.rule?.[0] === "dots") {
+    // 0.12.0 점선 줄(점 1.2 · 틈 3.4 @393): 줄마다 아래쪽에 동그란 점
+    const c = tpl.rule[1];
+    const shift = Math.max(0, Math.round((L - st.fontSize) / 2) - 3);
+    card.style.setProperty("--mx-rs", shift + "px");
+    const r = Math.max(0.8, 1.1 * k * 1.83 / 2);
+    layers.push({ img: `radial-gradient(circle at 50% ${(L - r - 0.5).toFixed(1)}px, ${c} ${r.toFixed(2)}px, transparent ${(r + 0.6).toFixed(2)}px)`, size: `${P(8.4)} ${L}px`, pos: `0 ${-shift}px`, rep: "repeat", org: "content-box", clip: "content-box" });
+  }
   if (tpl.rule?.[0] === "grid") {
     const c = tpl.rule[1], cell = L / 2, gw = Math.max(1, (st.thumbLine || 1) - 1);
     layers.push({ img: `linear-gradient(to right, ${c} ${gw}px, transparent ${gw}px)`, size: `${cell}px ${cell}px`, pos: "0 0", rep: "repeat", org: "content-box", clip: "padding-box" });
@@ -936,9 +1069,13 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
     `padding:${P(pad[0])} ${P(pad[1])} ${P(pad[2])} ${P(pad[3] ?? pad[1])}`,
     `min-height:calc(100% - ${P(ins[0] + ins[2])})`,
     `background-color:${tpl.paper}`,
-    `border-radius:${tpl.radius ? P(tpl.radius) : "0"}`,
+    `border-radius:${tpl.radiusCss ? tpl.radiusCss.map(P).join(" ") : tpl.radius ? P(tpl.radius) : "0"}`,
+    tpl.plate ? "isolation:isolate" : "",
     tpl.border ? `border:${tpl.border}` : "border:0",
-    tpl.shadow ? `box-shadow:${P(tpl.shadow[0])} ${P(tpl.shadow[1])} 0 ${tpl.shadow[2]}` : tpl.shadowCss ? `box-shadow:${tpl.shadowCss}` : "box-shadow:none",
+    (() => { const sh = []; if (tpl.shadow) sh.push(`${P(tpl.shadow[0])} ${P(tpl.shadow[1])} 0 ${tpl.shadow[2]}`); else if (tpl.shadowCss) sh.push(tpl.shadowCss);
+      // 0.12.0 떡 옆면: 종이 아래로 3겹(3px씩 @393)
+      if (tpl.stack) sh.push(`0 ${P(5.5)} 0 -${P(1)} ${tpl.stack}`, `0 ${P(6.5)} 0 -${P(1.6)} color-mix(in srgb, ${tpl.stack} 88%, #000)`, `0 ${P(11)} 0 -${P(2.4)} ${tpl.stack}`, `0 ${P(12)} 0 -${P(3)} color-mix(in srgb, ${tpl.stack} 88%, #000)`, `0 ${P(16.5)} 0 -${P(3.8)} ${tpl.stack}`);
+      return sh.length ? `box-shadow:${sh.join(",")}` : "box-shadow:none"; })(),
   ];
   if (layers.length) {
     // 맨 아래 빈 층: 종이 바탕색이 종이 전체(padding-box)에 칠해지게
@@ -1029,6 +1166,101 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
     add(`position:absolute;left:${P(pad[1])};right:${P(pad[1])};top:${P(30)};${dbl}`);
     // 맨 아래는 가는 줄 하나 (두 줄은 본문 끝 = 맺음말 위에 붙는다)
     add(`position:absolute;left:${P(pad[1])};right:${P(pad[1])};bottom:${P(20)};height:0;border-top:1px solid #d8d5cf`);
+  }
+  // ── 0.12.0 떡메모지 · 문구 새 칸 ──
+  const mono = `"Courier Prime", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  if (tpl.bandText && showBand) {
+    const bt = tpl.bandText;
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};top:0;height:${P(tpl.band[0])};display:flex;align-items:center;justify-content:space-between;color:${bt.color};font-family:${mono};pointer-events:none`,
+      `<b style="font-size:${P(30)};letter-spacing:.18em">${esc(bt.left)}</b><span style="font-size:${P(22)};letter-spacing:.08em">${esc(fillCtx(bt.right, tctx || {}))}</span>`);
+  }
+  if (tpl.plate) {
+    const pl = tpl.plate, [dw, dc] = pl.dash;
+    add(`position:absolute;inset:${P(pl.inset)};background:${pl.color};border:${dw}px dashed ${dc};border-radius:${P(pl.radius)};z-index:-1`);
+  }
+  if (tpl.toFrom) {
+    const tf = tpl.toFrom;
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};top:${P(Math.max(40, pad[0] - 92))};min-width:45%;padding-bottom:${P(8)};border-bottom:1.6px solid ${tf.line};color:${tf.color};font-family:var(--mx-nfont);font-size:${P(30)};font-weight:700;pointer-events:none`,
+      `To. ${esc(tctx?.me || "")}`);
+    add(`position:absolute;right:${P(pad[1])};bottom:${P(48)};color:${tf.color};font-family:var(--mx-nfont);font-size:${P(30)};font-weight:700;pointer-events:none`,
+      `From. ${esc(tctx?.them || "")}`);
+  }
+  if (tpl.cloudTop) {
+    const ct = tpl.cloudTop, H = 74, bumps = [[0, 132, 46], [132, 162, 66], [294, 126, 40], [420, 168, 70], [588, 132, 50]];
+    const arcs = bumps.map(([x, w, hh]) => `A ${w / 2} ${hh} 0 0 1 ${x + w} ${H}`).join(" ");
+    const fill = `<path d="M0 ${H} ${arcs} Z" fill="${ct.fill}"/>`;
+    const line = `<path d="M0 ${H} ${arcs}" fill="none" stroke="${ct.stroke}" stroke-width="${(2.2 / k).toFixed(2)}" stroke-linejoin="round"/>`;
+    add(`position:absolute;left:-2.2px;right:-2.2px;top:calc(-${P(H)} + 1px);line-height:0;pointer-events:none`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${H}" preserveAspectRatio="none" style="display:block;overflow:visible;width:100%;height:${(H * k).toFixed(1)}px">${fill}${line}</svg>`);
+  }
+  if (tpl.today) {
+    const td = tpl.today, c = tctx || { M: "--", D: "--", wd: -1, weather: "" };
+    const days = WEEK.map((w, i) => `<span style="display:inline-grid;place-items:center;width:${P(38)};height:${P(38)};border-radius:50%;box-sizing:border-box;font-size:${P(18)};font-weight:700;${i === c.wd ? `background:${td.fill};color:#fff;border:1.5px solid ${td.fill}` : `border:1.5px solid ${td.ring};color:${td.color}`}">${w}</span>`).join("");
+    const ic = {
+      sun: `<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>`,
+      cloud: `<path d="M7 18h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.6A3.3 3.3 0 0 0 7 18Z"/>`,
+      rain: `<path d="M7 14h10a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.6 1.4A3 3 0 0 0 7 14Z"/><path d="M8.5 17l-1 3M12.5 17l-1 3M16.5 17l-1 3"/>`,
+      snow: `<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.8 4.6L12 6.4l2.2-1.8M9.8 19.4L12 17.6l2.2 1.8"/>`,
+    };
+    const wx = ["sun", "cloud", "rain", "snow"].map((kd) => `<span style="display:inline-grid;place-items:center;width:${P(44)};height:${P(44)};border-radius:50%;box-sizing:border-box;${kd === c.weather ? `border:1.6px solid ${td.fill}` : "border:1.6px solid transparent"}"><svg viewBox="0 0 24 24" style="display:block;width:${P(28)};height:${P(28)}" fill="none" stroke="${td.icon}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ic[kd]}</svg></span>`).join("");
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};top:${P(40)};color:${td.color};font-family:${mono};pointer-events:none`,
+      `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:${P(46)};letter-spacing:.12em">TODAY</b><span style="font-size:${P(32)};letter-spacing:.06em">${esc(c.M)} / ${esc(c.D)}</span></div>` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:${P(20)};gap:${P(10)}"><span style="display:flex;gap:${P(6)}">${days}</span><span style="display:flex;gap:${P(4)}">${wx}</span></div>` +
+      `<div style="margin-top:${P(18)};border-top:1.6px solid ${td.icon}"></div>`);
+  }
+  if (tpl.photoTop && photo) {
+    const pt = tpl.photoTop;
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};top:${P(44)};padding:${P(14)} ${P(14)} ${P(10)};background:${pt.frame};border:1.5px solid ${pt.border};border-radius:${P(pt.radius)};box-sizing:border-box;pointer-events:none`,
+      `<div style="height:${P(photo.h)};border-radius:${P(4)};background:url(&quot;${esc(photo.src)}&quot;) center / cover no-repeat"></div>` +
+      `<div style="display:flex;justify-content:space-between;margin-top:${P(10)};color:${pt.color};font-family:${mono};font-size:${P(20)}"><span>${esc(tctx?.them || "")}</span><span>${esc(tctx ? `${tctx.Y}.${tctx.M}.${tctx.D}` : "")}</span></div>`);
+  }
+  if (tpl.glue) {
+    const g = tpl.glue;
+    add(`position:absolute;left:0;right:0;top:0;height:${P(g.h)};background:linear-gradient(${g.top}, ${g.bottom});display:flex;align-items:center;justify-content:space-between;padding:0 ${P(pad[1])};box-sizing:border-box;color:${g.color};font-family:${mono};font-size:${P(22)};letter-spacing:.14em;pointer-events:none`,
+      `<b>${esc(g.left)}</b><span>${esc(g.right)}</span>`);
+    if (tpl.tornTop) add(`position:absolute;left:0;right:0;top:${P(g.h)};height:${P(12)};background:${pat(96, 12, `<path d="M0 0H96V3L90 8L84 2L77 10L71 4L64 9L57 2L50 8L42 3L35 10L28 4L21 9L13 2L6 8L0 3Z" fill="${tpl.outer}"/>`)};background-size:${P(96)} ${P(12)};background-repeat:repeat-x;pointer-events:none`);
+  }
+  if (tpl.headText) add(`position:absolute;left:${P(pad[3] ?? pad[1])};top:${P(48)};color:${tpl.headText.color};font-family:${mono};font-size:${P(30)};font-weight:700;letter-spacing:.2em;pointer-events:none`, esc(tpl.headText.text));
+  // ── 0.12.0 문구 · 떡메 공통 새 칸 ──
+  const ctxT = (s) => fillCtx(s, tctx || { Y: "", M: "", D: "", MON: "" });
+  const yAt = (y) => (y < 0 ? `bottom:${P(-y)}` : `top:${P(y)}`);
+  for (const [y, hh, c, dash] of tpl.hrules || [])
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};${yAt(y)};height:0;border-top:${(hh * k).toFixed(2)}px ${dash ? "dashed" : "solid"} ${c};pointer-events:none`);
+  if (tpl.topText) {
+    const tt = tpl.topText;
+    add(`position:absolute;left:${tt.y < 0 ? "0" : P(pad[3] ?? pad[1])};right:${tt.y < 0 ? "0" : P(pad[1])};top:${P(tt.y)};display:flex;justify-content:${tt.mid && !tt.left && !tt.right ? "center" : tt.right && !tt.left && !tt.mid ? "flex-end" : "space-between"};color:${tt.color};font-family:${mono};font-size:${P(19)};letter-spacing:.16em;white-space:nowrap;pointer-events:none`,
+      [tt.left, tt.mid, tt.right].filter((x) => x != null).map((x) => `<span>${esc(ctxT(x))}</span>`).join(""));
+  }
+  for (const r of tpl.rows || [])
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};${yAt(r.y)};display:flex;justify-content:space-between;color:${tpl.colors?.text || "#222"};font-family:${mono};font-size:${P(20)};letter-spacing:.1em;pointer-events:none`,
+      `<span>${esc(ctxT(r.left))}</span><span>${esc(ctxT(r.right))}</span>`);
+  if (tpl.foot) {
+    const ft = tpl.foot;
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};bottom:${P(ft.y ?? 26)};display:flex;justify-content:space-between;color:${ft.color};font-family:${mono};font-size:${P(17)};letter-spacing:.16em;pointer-events:none`,
+      `<span>${esc(ctxT(ft.left))}</span><span>${esc(ctxT(ft.right))}</span>`);
+  }
+  if (tpl.zigzag) {
+    const [zw, zd] = tpl.zigzag;
+    const tooth = (down) => pat(zw, zd, `<path d="${down ? `M0 0L${zw / 2} ${zd}L${zw} 0Z` : `M0 ${zd}L${zw / 2} 0L${zw} ${zd}Z`}" fill="${tpl.outer}"/>`);
+    add(`position:absolute;left:0;right:0;top:0;height:${P(zd)};background:${tooth(true)};background-size:${P(zw)} ${P(zd)};background-repeat:repeat-x;pointer-events:none`);
+    add(`position:absolute;left:0;right:0;bottom:0;height:${P(zd)};background:${tooth(false)};background-size:${P(zw)} ${P(zd)};background-repeat:repeat-x;pointer-events:none`);
+  }
+  if (tpl.barcode) {
+    const bars = Array.from({ length: 46 }, (_, i) => { const w = [1, 2, 1, 3, 1, 1, 2][(i * 7 + 3) % 7]; return `<rect x="${i * 4}" y="0" width="${w}" height="40" fill="#262626"/>`; }).join("");
+    add(`position:absolute;left:0;right:0;bottom:${P(56)};display:grid;justify-items:center;gap:${P(10)};pointer-events:none`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 40" preserveAspectRatio="none" style="display:block;width:${P(220)};height:${P(50)}">${bars}</svg><span style="font-family:${mono};font-size:${P(17)};letter-spacing:.24em;color:#8A8A8A">${esc(tpl.barcode.text)}</span>`);
+  }
+  if (tpl.win && showBand) {
+    const w = tpl.win, d = P(18);
+    const dot = (fill) => `<span style="display:inline-block;width:${d};height:${d};border-radius:50%;border:2px solid ${w.dot};box-sizing:border-box;background:${fill}"></span>`;
+    add(`position:absolute;left:${P(18)};right:${P(18)};top:0;height:${P(tpl.band[0])};display:flex;align-items:center;gap:${P(8)};color:${w.line};font-family:${mono};font-size:${P(20)};pointer-events:none`,
+      `${dot("#fff")}${dot("#fff")}${dot(w.dot)}<span style="flex:1;text-align:center;letter-spacing:.08em">${esc(w.file)}</span><span style="font-size:${P(26)}">×</span>`);
+  }
+  if (tpl.progress) {
+    const pg = tpl.progress, cells = Array.from({ length: 14 }, () => `<span style="flex:none;width:${P(16)};height:100%;background:${pg.fill}"></span>`).join("");
+    add(`position:absolute;left:${P(pad[3] ?? pad[1])};right:${P(pad[1])};bottom:${P(34)};height:${P(30)};border:1.8px solid ${pg.line};border-radius:${P(4)};box-sizing:border-box;padding:${P(4)};display:flex;gap:${P(3)};align-items:stretch;pointer-events:none`,
+      `${cells}<span style="margin-left:auto;align-self:center;font-family:${mono};font-size:${P(17)};color:${pg.line}">${esc(pg.page)}</span>`);
   }
   // 장식 그림
   for (const [motif, at, x, y, w, flip, mask, op] of st.hideTplDecos && PIC_DECO_TPLS.has(tpl.id) ? pickDecos : [...(tpl.decos || []), ...pickDecos]) {
@@ -2457,6 +2689,8 @@ async function renderTab() {
         }, h("span", { class: "mxc-themedot", style: `background:${id ? themeColor("#f2b8c6", id) : "conic-gradient(#f6c3cf 0 25%, #bcdaf0 0 50%, #cfe9dc 0 75%, #fdeeb8 0)"}` }), label))),
         tplGrid) : null,
       mode === "tpl" && TPL[st.tpl]?.pick ? pickGroup(TPL[st.tpl]) : null,
+      // 0.12.0 TODAY: 날씨 · 날짜를 고른 메시지의 시공간 카드 태그(§RP)에서 가져오기(기본 켬 · 끄면 동그라미 없이 그림만)
+      mode === "tpl" && TPL[st.tpl]?.today ? group("TODAY", row("날씨를 시공간 카드에서", ctlToggle("tplWeather")), h("p", { class: "mxc-note" }, "고른 메시지의 마지막 시공간 태그에서 날짜 · 날씨를 읽어요. 날씨 말이 없으면 동그라미를 치지 않아요.")) : null,
       mode === "color" ? group("단색", row("배경색", ctlColor("bgColor"))) : null,
       mode === "image" ? group("내 이미지",
         h("p", { class: "mxc-note" }, "여러 장을 한 번에 골라 넣을 수 있어요."),

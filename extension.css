@@ -718,3 +718,11 @@
 .mxc-figtx { min-width: 0; display: grid; }
 .mxc-figtx small { opacity: 0.65; font-size: 12px; }
 .mxc-figcap { grid-column: 2 / 4; }
+
+/* 0.12.0 떡메 · 문구: 사진 칸으로 옮긴 삽화는 본문에서 숨김 · 이름 알약(구름 다이컷) */
+.mx-card.phototop figure.mxfig[data-phototop] { display: none; }
+.mx-card.tpl-namepill .mxh .mxn { padding: 0.12em 0.7em; border-radius: 999px; background: #F9F0C8; color: #3E6FA6; }
+/* 0.12.0 문구: 매거진(큰 이름 · 대사는 색 없이 굵게) · 영수증(대사 밑줄) */
+.mx-card.tpl-mag .mxh .mxn { font-size: 1.9em; letter-spacing: -0.01em; }
+.mx-card.tpl-mag .mxq { font-weight: 700; }
+.mx-card.tpl-receipt .mxq { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
