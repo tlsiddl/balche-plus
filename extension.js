@@ -1,4 +1,4 @@
-// 발췌기 v0.12.0
+// 발췌기 v0.12.1
 // 메시지 아래 가위 아이콘 → 그 턴을 꾸며서 이미지로 저장
 // 이미지 변환: html-to-image 1.11.11 (MIT, https://github.com/bubkoo/html-to-image) 내장
 
@@ -21,7 +21,7 @@ const DEFAULT_STYLE = {
   radius: 0, showName: true, nameStyle: "line", showAvatar: false,
   title: "", footer: "", divider: "line", showChar: false, showModel: false, modelCustom: "", showMarinara: false, footAlign: "right",
   ratio: "free", scale: 1, decoColor: "#ffe066", texGrain: 0, texCrumple: 0, texKraft: 0,
-  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false, tplWeather: true,
+  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false, tplWeather: true, showRpTag: false,
 };
 
 const J = "https://cdn.jsdelivr.net/gh/";
@@ -1520,6 +1520,9 @@ const SKIP = new Set(["IMG", "SVG", "STYLE", "SCRIPT", "BUTTON", "DETAILS", "VID
 const BLOCK = /^(P|DIV|H[1-6]|LI|BLOCKQUOTE|PRE|SECTION|ARTICLE|TR|UL|OL|TABLE|TBODY|THEAD|CENTER|HEADER|FOOTER|ASIDE|DL|DT|DD|MAIN|NAV)$/;
 // <speaker="이름">…</speaker> 태그 글자 (그룹 대화에서 마리나라가 붙이는 표시). 태그 사이를 나누는 데 쓴다.
 const SPEAKER_TAG_TEXT_RE = /(<\/?speaker\b[^<>]*>)/i;
+// 0.12.1 시공간 태그 줄 한 줄 통째(§ … §) · 그 바로 아래 인물 줄(이름: … | …)
+const RP_LINE_RE = /^\s*§[^§\n]+§\s*$/;
+const RP_CAST_RE = /^\s*[^\s:：|｜][^:：|｜\n]{0,40}[:：][^\n]*[|｜]/;
 
 function toParas(root) {
   const out = [];
@@ -1528,13 +1531,27 @@ function toParas(root) {
   let inSpeaker = false;
   const flush = () => { if (cur && cur.textContent.trim()) out.push(cur); cur = null; };
   const ensure = () => (cur ||= document.createElement("p"));
+  // 0.12.1 시공간 태그 줄(§ … §)과 바로 아래 인물 줄(이름: 의상 | 자세 | 심리)은 숨긴 문단(p.mxrp)에 모음 · 글은 남아서 TODAY가 날짜 · 날씨를 읽음
+  let rp = null, rpLine = false;
+  const rpStart = (part) => {
+    if (RP_LINE_RE.test(part) && (!cur || cur.lastChild?.nodeName === "BR" || !cur.textContent.trim())) {
+      if (cur) while (cur.lastChild?.nodeName === "BR") cur.lastChild.remove();
+      flush();
+      rp = document.createElement("p"); rp.className = "mxrp"; rp.hidden = !S.style?.showRpTag; out.push(rp);
+      rpLine = true; rp.append(part.trim());
+      return true;
+    }
+    if (rp && !cur && RP_CAST_RE.test(part)) { rp.append(document.createElement("br"), part.trim()); rpLine = true; return true; }
+    rp = null;
+    return false;
+  };
   const addText = (txt, m) => {
     if (!txt) return;
     let node = document.createTextNode(txt);
     if (m.i) { const e = document.createElement("em"); e.append(node); node = e; }
     if (m.b) { const s = document.createElement("strong"); s.append(node); node = s; }
     if (m.s) { const q = document.createElement("span"); q.className = "mxq"; q.append(node); node = q; }
-    ensure().append(node);
+    (rpLine && rp ? rp : ensure()).append(node);
   };
   const walk = (node, m) => {
     for (const n of node.childNodes) {
@@ -1545,9 +1562,11 @@ function toParas(root) {
           for (const part of piece.split(/(\n+)/)) {
             if (!part) continue;
             if (part[0] === "\n") {
+              if (rpLine || (rp && !cur)) { rpLine = false; if (part.length >= 2) rp = null; continue; }
               if (part.length >= 2) flush();
               else if (cur) cur.append(document.createElement("br"));
-            } else addText(part, { ...m, s: m.s || inSpeaker });
+            } else if (!rpLine && rpStart(part)) continue;
+            else addText(part, { ...m, s: m.s || inSpeaker });
           }
         });
         continue;
@@ -1555,7 +1574,7 @@ function toParas(root) {
       if (n.nodeType !== 1) continue;
       const tag = n.tagName.toUpperCase();
       if (SKIP.has(tag) || n.hidden || n.getAttribute("aria-hidden") === "true") continue;
-      if (tag === "BR") { if (cur) cur.append(document.createElement("br")); continue; }
+      if (tag === "BR") { if (rpLine || (rp && !cur)) { rpLine = false; continue; } if (cur) cur.append(document.createElement("br")); continue; }
       if (tag === "HR") { flush(); out.push(document.createElement("hr")); continue; }
       // 대사 색을 입힌 칸(data-spk)이나 <speaker> 요소 안도 대사로 본다
       const next = {
@@ -1563,7 +1582,7 @@ function toParas(root) {
         b: m.b || tag === "STRONG" || tag === "B",
         s: m.s || tag === "SPEAKER" || n.hasAttribute("data-spk"),
       };
-      if (BLOCK.test(tag)) { flush(); walk(n, next); flush(); } else walk(n, next);
+      if (BLOCK.test(tag)) { flush(); rp = null; rpLine = false; walk(n, next); flush(); rp = null; rpLine = false; } else walk(n, next);
     }
   };
   walk(root, { i: false, b: false, s: false });
@@ -2312,6 +2331,7 @@ function applyStyle() {
   cl.toggle("ital-plain", st.italicMode === "plain");
   cl.toggle("noname", !st.showName);
   cl.toggle("noavatar", !st.showAvatar);
+  UI.doc.querySelectorAll("p.mxrp").forEach((p) => { p.hidden = !st.showRpTag; }); // 0.12.1
   for (const k of ["line", "tag", "plain"]) cl.toggle("name-" + k, st.nameStyle === k);
   paintTemplate(card, UI.inner, UI.title, st, tpl, !!st.title);
   paintDivider(card, st, tpl?.rule ? lineBoxPx(st) : 0);
@@ -2473,6 +2493,12 @@ function figGroup(owner) {
   });
   return group("그림 넣기 (이 메시지)", ...rows, row("긴 소품 줄여 맞춤", ctlToggle("figFit")),
     h("p", { class: "mxc-note" }, "카드에서 그림을 길게 누르면 위로 · 아래로 · 빼기를 할 수 있어요."));
+}
+// 0.12.1 시공간 태그 줄이 든 메시지일 때만
+function rpGroup() {
+  if (!UI?.doc?.querySelector("p.mxrp")) return null;
+  return group("시공간 태그", row("시공간 태그 줄 보이기", ctlToggle("showRpTag")),
+    h("p", { class: "mxc-note" }, "§ … § 태그 줄과 바로 아래 인물 줄이에요. 꺼 두어도 TODAY 날짜 · 날씨는 이 줄에서 읽어요."));
 }
 const group = (title, ...rows) => h("div", { class: "mxc-group" }, title ? h("div", { class: "mxc-gtitle" }, title) : null, ...rows);
 const btn = (label, onclick, cls = "") => h("button", { type: "button", class: "mxc-btn " + cls, onclick }, label);
@@ -2758,7 +2784,7 @@ async function renderTab() {
       h("div", { class: "mxc-msglist" }, secs.map((s) => h("div", { class: "mxc-msg" },
         h("input", { class: "mxc-txt mxc-msgname", type: "text", "aria-label": "표시 이름", value: s.querySelector(".mxn")?.textContent || "",
           onchange: (e) => { if (UI !== owner) return; snap(); const name = s.querySelector(".mxn"); if (name) name.textContent = e.target.value; applyStyle(); } }),
-        h("span", { class: "mxc-msgtext" }, [...s.querySelectorAll("p")].map((p) => p.textContent).join(" ").slice(0, 60)),
+        h("span", { class: "mxc-msgtext" }, [...s.querySelectorAll("p:not(.mxrp)")].map((p) => p.textContent).join(" ").slice(0, 60)),
         h("button", { type: "button", class: "mxc-x", title: "이 메시지 빼기", onclick: () => {
           if (UI.doc.querySelectorAll("section.mxs").length <= 1) return toast("메시지가 하나는 있어야 해요.");
           snap(); s.remove(); renderTab();
@@ -2768,6 +2794,7 @@ async function renderTab() {
         btn("뒤 메시지 더하기", () => addAdjacent(1))),
       h("p", { class: "mxc-note" }, "앞뒤 메시지는 채팅 화면에 불러와져 있어야 추가돼요."),
       figGroup(owner),
+      rpGroup(),
       h("div", { class: "mxc-inline" }, btn("원문으로 되돌리기", () => {
         if (!confirm("꾸미기와 수정한 내용을 모두 지우고 원문으로 되돌릴까요?")) return;
         snap();
