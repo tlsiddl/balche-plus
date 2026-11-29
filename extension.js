@@ -5,7 +5,11 @@
 const H2I = (() => {
   const module = { exports: {} };
   const exports = module.exports;
-  !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).htmlToImage={})}(this,(function(t){"use strict";function e(t,e,n,r){return new(n||(n=Promise))((function(i,o){function u(t){try{a(r.next(t))}catch(t){o(t)}}function c(t){try{a(r.throw(t))}catch(t){o(t)}}function a(t){var e;t.done?i(t.value):(e=t.value,e instanceof n?e:new n((function(t){t(e)}))).then(u,c)}a((r=r.apply(t,e||[])).next())}))}function n(t,e){var n,r,i,o,u={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:c(0),throw:c(1),return:c(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function c(c){return function(a){return function(c){if(n)throw new TypeError("Generator is already executing.");for(;o&&(o=0,c[0]&&(u=0)),u;)try{if(n=1,r&&(i=2&c[0]?r.return:c[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,c[1])).done)return i;switch(r=0,i&&(c=[2&c[0],i.value]),c[0]){case 0:case 1:i=c;break;case 4:return u.label++,{value:c[1],done:!1};case 5:u.label++,r=c[1],c=[0];continue;case 7:c=u.ops.pop(),u.trys.pop();continue;default:if(!(i=u.trys,(i=i.length>0&&i[i.length-1])||6!==c[0]&&2!==c[0])){u=0;continue}if(3===c[0]&&(!i||c[1]>i[0]&&c[1]<i[3])){u.label=c[1];break}if(6===c[0]&&u.label<i[1]){u.label=i[1],i=c;break}if(i&&u.label<i[2]){u.label=i[2],u.ops.push(c);break}i[2]&&u.ops.pop(),u.trys.pop();continue}c=e.call(t,u)}catch(t){c=[6,t],r=0}finally{n=i=0}if(5&c[0])throw c[1];return{value:c[0]?c[1]:void 0,done:!0}}([c,a])}}}var r,i=(r=0,function(){return r+=1,"u".concat("0000".concat((Math.random()*Math.pow(36,4)<<0).toString(36)).slice(-4)).concat(r)});function o(t){for(var e=[],n=0,r=t.length;n<r;n++)e.push(t[n]);return e}function u(t,e){var n=(t.ownerDocument.defaultView||window).getComputedStyle(t).getPropertyValue(e);return n?parseFloat(n.replace("px","")):0}function c(t,e){void 0===e&&(e={});var n,r,i,o=e.width||(r=u(n=t,"border-left-width"),i=u(n,"border-right-width"),n.clientWidth+r+i),c=e.height||function(t){var e=u(t,"border-top-width"),n=u(t,"border-bottom-width");return t.clientHeight+e+n}(t);return{width:o,height:c}}var a=16384;function s(t,e){return void 0===e&&(e={}),t.toBlob?new Promise((function(n){t.toBlob(n,e.type?e.type:"image/png",e.quality?e.quality:1)})):new Promise((function(n){for(var r=window.atob(t.toDataURL(e.type?e.type:void 0,e.quality?e.quality:void 0).split(",")[1]),i=r.length,o=new Uint8Array(i),u=0;u<i;u+=1)o[u]=r.charCodeAt(u);n(new Blob([o],{type:e.type?e.type:"image/png"}))}))}function l(t){return new Promise((function(e,n){var r=new Image;r.decode=function(){return e(r)},r.onload=function(){return e(r)},r.onerror=n,r.crossOrigin="anonymous",r.decoding="async",r.src=t}))}function f(t){return e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Promise.resolve().then((function(){return(new XMLSerializer).serializeToString(t)})).then(encodeURIComponent).then((function(t){return"data:image/svg+xml;charset=utf-8,".concat(t)}))]}))}))}function h(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u;return n(this,(function(n){return e="http://www.w3.org/2000/svg",o=document.createElementNS(e,"svg"),u=document.createElementNS(e,"foreignObject"),o.setAttribute("width","".concat(r)),o.setAttribute("height","".concat(i)),o.setAttribute("viewBox","0 0 ".concat(r," ").concat(i)),u.setAttribute("width","100%"),u.setAttribute("height","100%"),u.setAttribute("x","0"),u.setAttribute("y","0"),u.setAttribute("externalResourcesRequired","true"),o.appendChild(u),u.appendChild(t),[2,f(o)]}))}))}var d=function(t,e){if(t instanceof e)return!0;var n=Object.getPrototypeOf(t);return null!==n&&(n.constructor.name===e.name||d(n,e))};function v(t,e,n){var r=".".concat(t,":").concat(e),i=n.cssText?function(t){var e=t.getPropertyValue("content");return"".concat(t.cssText," content: '").concat(e.replace(/'|"/g,""),"';")}(n):function(t){return o(t).map((function(e){var n=t.getPropertyValue(e),r=t.getPropertyPriority(e);return"".concat(e,": ").concat(n).concat(r?" !important":"",";")})).join(" ")}(n);return document.createTextNode("".concat(r,"{").concat(i,"}"))}function p(t,e,n){var r=window.getComputedStyle(t,n),o=r.getPropertyValue("content");if(""!==o&&"none"!==o){var u=i();try{e.className="".concat(e.className," ").concat(u)}catch(t){return}var c=document.createElement("style");c.appendChild(v(u,n,r)),e.appendChild(c)}}var g="application/font-woff",m="image/jpeg",w={woff:g,woff2:g,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:m,jpeg:m,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function b(t){var e=function(t){var e=/\.([^./]*?)$/g.exec(t);return e?e[1]:""}(t).toLowerCase();return w[e]||""}function y(t){return-1!==t.search(/^(data:)/)}function x(t,e){return"data:".concat(e,";base64,").concat(t)}function S(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){switch(n.label){case 0:return[4,fetch(t,r)];case 1:if(404===(e=n.sent()).status)throw new Error('Resource "'.concat(e.url,'" not found'));return[4,e.blob()];case 2:return o=n.sent(),[2,new Promise((function(t,n){var r=new FileReader;r.onerror=n,r.onloadend=function(){try{t(i({res:e,result:r.result}))}catch(t){n(t)}},r.readAsDataURL(o)}))]}}))}))}var E={};function C(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u,c,a;return n(this,(function(n){switch(n.label){case 0:if(e=function(t,e,n){var r=t.replace(/\?.*/,"");return n&&(r=t),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?"[".concat(e,"]").concat(r):r}(t,r,i.includeQueryParams),null!=E[e])return[2,E[e]];i.cacheBust&&(t+=(/\?/.test(t)?"&":"?")+(new Date).getTime()),n.label=1;case 1:return n.trys.push([1,3,,4]),[4,S(t,i.fetchRequestInit,(function(t){var e=t.res,n=t.result;return r||(r=e.headers.get("Content-Type")||""),function(t){return t.split(/,/)[1]}(n)}))];case 2:return u=n.sent(),o=x(u,r),[3,4];case 3:return c=n.sent(),o=i.imagePlaceholder||"",a="Failed to fetch resource: ".concat(t),c&&(a="string"==typeof c?c:c.message),a&&console.warn(a),[3,4];case 4:return E[e]=o,[2,o]}}))}))}function P(t){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){return"data:,"===(e=t.toDataURL())?[2,t.cloneNode(!1)]:[2,l(e)]}))}))}function R(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return t.currentSrc?(e=document.createElement("canvas"),i=e.getContext("2d"),e.width=t.clientWidth,e.height=t.clientHeight,null==i||i.drawImage(t,0,0,e.width,e.height),[2,l(e.toDataURL())]):(o=t.poster,u=b(o),[4,C(o,u,r)]);case 1:return[2,l(n.sent())]}}))}))}function T(t){var r;return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return e.trys.push([0,3,,4]),(null===(r=null==t?void 0:t.contentDocument)||void 0===r?void 0:r.body)?[4,L(t.contentDocument.body,{},!0)]:[3,2];case 1:return[2,e.sent()];case 2:return[3,4];case 3:return e.sent(),[3,4];case 4:return[2,t.cloneNode(!1)]}}))}))}function A(t,e){return d(e,Element)&&(function(t,e){var n=e.style;if(n){var r=window.getComputedStyle(t);r.cssText?(n.cssText=r.cssText,n.transformOrigin=r.transformOrigin):o(r).forEach((function(i){var o=r.getPropertyValue(i);if("font-size"===i&&o.endsWith("px")){var u=Math.floor(parseFloat(o.substring(0,o.length-2)))-.1;o="".concat(u,"px")}d(t,HTMLIFrameElement)&&"display"===i&&"inline"===o&&(o="block"),"d"===i&&e.getAttribute("d")&&(o="path(".concat(e.getAttribute("d"),")")),n.setProperty(i,o,r.getPropertyPriority(i))}))}}(t,e),function(t,e){p(t,e,":before"),p(t,e,":after")}(t,e),function(t,e){d(t,HTMLTextAreaElement)&&(e.innerHTML=t.value),d(t,HTMLInputElement)&&e.setAttribute("value",t.value)}(t,e),function(t,e){if(d(t,HTMLSelectElement)){var n=e,r=Array.from(n.children).find((function(e){return t.value===e.getAttribute("value")}));r&&r.setAttribute("selected","")}}(t,e)),e}function L(t,r,i){return e(this,void 0,void 0,(function(){return n(this,(function(u){return i||!r.filter||r.filter(t)?[2,Promise.resolve(t).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){return d(t,HTMLCanvasElement)?[2,P(t)]:d(t,HTMLVideoElement)?[2,R(t,r)]:d(t,HTMLIFrameElement)?[2,T(t)]:[2,t.cloneNode(!1)]}))}))}(t,r)})).then((function(i){return function(t,r,i){var u,c;return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return e=[],0===(e=null!=(a=t).tagName&&"SLOT"===a.tagName.toUpperCase()&&t.assignedNodes?o(t.assignedNodes()):d(t,HTMLIFrameElement)&&(null===(u=t.contentDocument)||void 0===u?void 0:u.body)?o(t.contentDocument.body.childNodes):o((null!==(c=t.shadowRoot)&&void 0!==c?c:t).childNodes)).length||d(t,HTMLVideoElement)?[2,r]:[4,e.reduce((function(t,e){return t.then((function(){return L(e,i)})).then((function(t){t&&r.appendChild(t)}))}),Promise.resolve())];case 1:return n.sent(),[2,r]}var a}))}))}(t,i,r)})).then((function(e){return A(t,e)})).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c,a,s,l,f,h,d,v,p;return n(this,(function(n){switch(n.label){case 0:if(0===(e=t.querySelectorAll?t.querySelectorAll("use"):[]).length)return[2,t];i={},p=0,n.label=1;case 1:return p<e.length?(o=e[p],(u=o.getAttribute("xlink:href"))?(c=t.querySelector(u),a=document.querySelector(u),c||!a||i[u]?[3,3]:(s=i,l=u,[4,L(a,r,!0)])):[3,3]):[3,4];case 2:s[l]=n.sent(),n.label=3;case 3:return p++,[3,1];case 4:if((f=Object.values(i)).length){for(h="http://www.w3.org/1999/xhtml",(d=document.createElementNS(h,"svg")).setAttribute("xmlns",h),d.style.position="absolute",d.style.width="0",d.style.height="0",d.style.overflow="hidden",d.style.display="none",v=document.createElementNS(h,"defs"),d.appendChild(v),p=0;p<f.length;p++)v.appendChild(f[p]);t.appendChild(d)}return[2,t]}}))}))}(t,r)}))]:[2,null]}))}))}var N=/url\((['"]?)([^'"]+?)\1\)/g,k=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,I=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function D(t,r,i,o,u){return e(this,void 0,void 0,(function(){var e,c,a,s;return n(this,(function(n){switch(n.label){case 0:return n.trys.push([0,5,,6]),e=i?function(t,e){if(t.match(/^[a-z]+:\/\//i))return t;if(t.match(/^\/\//))return window.location.protocol+t;if(t.match(/^[a-z]+:/i))return t;var n=document.implementation.createHTMLDocument(),r=n.createElement("base"),i=n.createElement("a");return n.head.appendChild(r),n.body.appendChild(i),e&&(r.href=e),i.href=t,i.href}(r,i):r,c=b(r),a=void 0,u?[4,u(e)]:[3,2];case 1:return s=n.sent(),a=x(s,c),[3,4];case 2:return[4,C(e,c,o)];case 3:a=n.sent(),n.label=4;case 4:return[2,t.replace((l=r,f=l.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1"),new RegExp("(url\\(['\"]?)(".concat(f,")(['\"]?\\))"),"g")),"$1".concat(a,"$3"))];case 5:return n.sent(),[3,6];case 6:return[2,t]}var l,f}))}))}function M(t){return-1!==t.search(N)}function H(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){return M(t)?(e=function(t,e){var n=e.preferredFontFormat;return n?t.replace(I,(function(t){for(;;){var e=k.exec(t)||[],r=e[0],i=e[2];if(!i)return"";if(i===n)return"src: ".concat(r,";")}})):t}(t,i),o=function(t){var e=[];return t.replace(N,(function(t,n,r){return e.push(r),t})),e.filter((function(t){return!y(t)}))}(e),[2,o.reduce((function(t,e){return t.then((function(t){return D(t,e,r,i)}))}),Promise.resolve(e))]):[2,t]}))}))}function V(t,r,i){var o;return e(this,void 0,void 0,(function(){var e,u;return n(this,(function(n){switch(n.label){case 0:return(e=null===(o=r.style)||void 0===o?void 0:o.getPropertyValue(t))?[4,H(e,null,i)]:[3,2];case 1:return u=n.sent(),r.style.setProperty(t,u,r.style.getPropertyPriority(t)),[2,!0];case 2:return[2,!1]}}))}))}function F(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,V("background",t,r)];case 1:return e.sent()?[3,3]:[4,V("background-image",t,r)];case 2:e.sent(),e.label=3;case 3:return[4,V("mask",t,r)];case 4:return e.sent()?[3,6]:[4,V("mask-image",t,r)];case 5:e.sent(),e.label=6;case 6:return[2]}}))}))}function j(t,r){return e(this,void 0,void 0,(function(){var e,i,o;return n(this,(function(n){switch(n.label){case 0:return(e=d(t,HTMLImageElement))&&!y(t.src)||d(t,SVGImageElement)&&!y(t.href.baseVal)?[4,C(i=e?t.src:t.href.baseVal,b(i),r)]:[2];case 1:return o=n.sent(),[4,new Promise((function(n,r){t.onload=n,t.onerror=r;var i=t;i.decode&&(i.decode=n),"lazy"===i.loading&&(i.loading="eager"),e?(t.srcset="",t.src=o):t.href.baseVal=o}))];case 2:return n.sent(),[2]}}))}))}function q(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return e=o(t.childNodes),i=e.map((function(t){return U(t,r)})),[4,Promise.all(i).then((function(){return t}))];case 1:return n.sent(),[2]}}))}))}function U(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return d(t,Element)?[4,F(t,r)]:[3,4];case 1:return e.sent(),[4,j(t,r)];case 2:return e.sent(),[4,q(t,r)];case 3:e.sent(),e.label=4;case 4:return[2]}}))}))}var O={};function B(t){return e(this,void 0,void 0,(function(){var e,r;return n(this,(function(n){switch(n.label){case 0:return null!=(e=O[t])?[2,e]:[4,fetch(t)];case 1:return[4,n.sent().text()];case 2:return r=n.sent(),e={url:t,cssText:r},O[t]=e,[2,e]}}))}))}function z(t,r){return e(this,void 0,void 0,(function(){var i,o,u,c,a=this;return n(this,(function(s){return i=t.cssText,o=/url\(["']?([^"')]+)["']?\)/g,u=i.match(/url\([^)]+\)/g)||[],c=u.map((function(u){return e(a,void 0,void 0,(function(){var e;return n(this,(function(n){return(e=u.replace(o,"$1")).startsWith("https://")||(e=new URL(e,t.url).href),[2,S(e,r.fetchRequestInit,(function(t){var e=t.result;return i=i.replace(u,"url(".concat(e,")")),[u,e]}))]}))}))})),[2,Promise.all(c).then((function(){return i}))]}))}))}function W(t){if(null==t)return[];for(var e=[],n=t.replace(/(\/\*[\s\S]*?\*\/)/gi,""),r=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){if(null===(u=r.exec(n)))break;e.push(u[0])}n=n.replace(r,"");for(var i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o=new RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){var u;if(null===(u=i.exec(n))){if(null===(u=o.exec(n)))break;i.lastIndex=o.lastIndex}else o.lastIndex=i.lastIndex;e.push(u[0])}return e}function $(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){return e=[],i=[],t.forEach((function(e){if("cssRules"in e)try{o(e.cssRules||[]).forEach((function(t,n){if(t.type===CSSRule.IMPORT_RULE){var o=n+1,u=B(t.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){try{e.insertRule(t,t.startsWith("@import")?o+=1:e.cssRules.length)}catch(e){console.error("Error inserting rule from remote css",{rule:t,error:e})}}))})).catch((function(t){console.error("Error loading remote css",t.toString())}));i.push(u)}}))}catch(o){var n=t.find((function(t){return null==t.href}))||document.styleSheets[0];null!=e.href&&i.push(B(e.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){n.insertRule(t,e.cssRules.length)}))})).catch((function(t){console.error("Error loading remote stylesheet",t)}))),console.error("Error inlining remote css file",o)}})),[2,Promise.all(i).then((function(){return t.forEach((function(t){if("cssRules"in t)try{o(t.cssRules||[]).forEach((function(t){e.push(t)}))}catch(e){console.error("Error while reading CSS rules from ".concat(t.href),e)}})),e}))]}))}))}function _(t){return t.filter((function(t){return t.type===CSSRule.FONT_FACE_RULE})).filter((function(t){return M(t.style.getPropertyValue("src"))}))}function G(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:if(null==t.ownerDocument)throw new Error("Provided element is not within a Document");return[4,$(o(t.ownerDocument.styleSheets),r)];case 1:return[2,_(e.sent())]}}))}))}function J(t,r){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return[4,G(t,r)];case 1:return e=n.sent(),[4,Promise.all(e.map((function(t){var e=t.parentStyleSheet?t.parentStyleSheet.href:null;return H(t.cssText,e,r)})))];case 2:return[2,n.sent().join("\n")]}}))}))}function Q(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c;return n(this,(function(n){switch(n.label){case 0:return null==r.fontEmbedCSS?[3,1]:(i=r.fontEmbedCSS,[3,5]);case 1:return r.skipFonts?(o=null,[3,4]):[3,2];case 2:return[4,J(t,r)];case 3:o=n.sent(),n.label=4;case 4:i=o,n.label=5;case 5:return(e=i)&&(u=document.createElement("style"),c=document.createTextNode(e),u.appendChild(c),t.firstChild?t.insertBefore(u,t.firstChild):t.appendChild(u)),[2]}}))}))}function X(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,L(t,r,!0)];case 1:return[4,Q(u=n.sent(),r)];case 2:return n.sent(),[4,U(u,r)];case 3:return n.sent(),function(t,e){var n=t.style;e.backgroundColor&&(n.backgroundColor=e.backgroundColor),e.width&&(n.width="".concat(e.width,"px")),e.height&&(n.height="".concat(e.height,"px"));var r=e.style;null!=r&&Object.keys(r).forEach((function(t){n[t]=r[t]}))}(u,r),[4,h(u,i,o)];case 4:return[2,n.sent()]}}))}))}function K(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u,s,f,h,d,v;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,X(t,r)];case 1:return[4,l(n.sent())];case 2:return u=n.sent(),s=document.createElement("canvas"),f=s.getContext("2d"),h=r.pixelRatio||function(){var t,e;try{e=process}catch(t){}var n=e&&e.env?e.env.devicePixelRatio:null;return n&&(t=parseInt(n,10),Number.isNaN(t)&&(t=1)),t||window.devicePixelRatio||1}(),d=r.canvasWidth||i,v=r.canvasHeight||o,s.width=d*h,s.height=v*h,r.skipAutoScale||function(t){(t.width>a||t.height>a)&&(t.width>a&&t.height>a?t.width>t.height?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a):t.width>a?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a))}(s),s.style.width="".concat(d),s.style.height="".concat(v),r.backgroundColor&&(f.fillStyle=r.backgroundColor,f.fillRect(0,0,s.width,s.height)),f.drawImage(u,0,0,s.width,s.height),[2,s]}}))}))}t.getFontEmbedCSS=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,J(t,r)]}))}))},t.toBlob=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[4,s(e.sent())];case 2:return[2,e.sent()]}}))}))},t.toCanvas=K,t.toJpeg=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL("image/jpeg",r.quality||1)]}}))}))},t.toPixelData=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,K(t,r)];case 1:return u=n.sent(),[2,u.getContext("2d").getImageData(0,0,i,o).data]}}))}))},t.toPng=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL()]}}))}))},t.toSvg=X}));
+  /* 0.13.0 둥근 모서리: 웹킷 새 판은 둥근 모서리 + 모서리 모양을 「corner: 34px superellipse(1)」 줄임말로 적어 그림(SVG)에서 네모가 됨 → 스타일 복사 뒤 둥근 모양(기본)이면 모양 칸을 빼서 border-radius로 적히게 */
+  function __mxRound(s){try{["top-left","top-right","bottom-right","bottom-left","start-start","start-end","end-start","end-end"].forEach(function(c){var k="corner-"+c+"-shape",v=s.getPropertyValue(k);if(v&&/^(round|superellipse\(1\))$/i.test(v.trim()))s.removeProperty(k)})}catch(e){}}
+  /* 0.13.0 zoom 그리기: 웹킷은 1배 SVG를 캔버스에서 늘려 그리면 그림자 층을 옆으로 밀어 각진 회색 네모를 남김(아이폰) → SVG 안에서 zoom으로 처음부터 pixelRatio배로 그리고 캔버스에는 늘리지 않고 옮김 */
+  function __mxZoom(r,w,h){var k=r.pixelRatio||window.devicePixelRatio||1;if(k===1||r.canvasWidth||r.canvasHeight)return r;var s={};for(var p in r.style||{})s[p]=r.style[p];s.zoom=String(k);var o={};for(var q in r)o[q]=r[q];o.width=w*k;o.height=h*k;o.style=s;return o}
+  !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).htmlToImage={})}(this,(function(t){"use strict";function e(t,e,n,r){return new(n||(n=Promise))((function(i,o){function u(t){try{a(r.next(t))}catch(t){o(t)}}function c(t){try{a(r.throw(t))}catch(t){o(t)}}function a(t){var e;t.done?i(t.value):(e=t.value,e instanceof n?e:new n((function(t){t(e)}))).then(u,c)}a((r=r.apply(t,e||[])).next())}))}function n(t,e){var n,r,i,o,u={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:c(0),throw:c(1),return:c(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function c(c){return function(a){return function(c){if(n)throw new TypeError("Generator is already executing.");for(;o&&(o=0,c[0]&&(u=0)),u;)try{if(n=1,r&&(i=2&c[0]?r.return:c[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,c[1])).done)return i;switch(r=0,i&&(c=[2&c[0],i.value]),c[0]){case 0:case 1:i=c;break;case 4:return u.label++,{value:c[1],done:!1};case 5:u.label++,r=c[1],c=[0];continue;case 7:c=u.ops.pop(),u.trys.pop();continue;default:if(!(i=u.trys,(i=i.length>0&&i[i.length-1])||6!==c[0]&&2!==c[0])){u=0;continue}if(3===c[0]&&(!i||c[1]>i[0]&&c[1]<i[3])){u.label=c[1];break}if(6===c[0]&&u.label<i[1]){u.label=i[1],i=c;break}if(i&&u.label<i[2]){u.label=i[2],u.ops.push(c);break}i[2]&&u.ops.pop(),u.trys.pop();continue}c=e.call(t,u)}catch(t){c=[6,t],r=0}finally{n=i=0}if(5&c[0])throw c[1];return{value:c[0]?c[1]:void 0,done:!0}}([c,a])}}}var r,i=(r=0,function(){return r+=1,"u".concat("0000".concat((Math.random()*Math.pow(36,4)<<0).toString(36)).slice(-4)).concat(r)});function o(t){for(var e=[],n=0,r=t.length;n<r;n++)e.push(t[n]);return e}function u(t,e){var n=(t.ownerDocument.defaultView||window).getComputedStyle(t).getPropertyValue(e);return n?parseFloat(n.replace("px","")):0}function c(t,e){void 0===e&&(e={});var n,r,i,o=e.width||(r=u(n=t,"border-left-width"),i=u(n,"border-right-width"),n.clientWidth+r+i),c=e.height||function(t){var e=u(t,"border-top-width"),n=u(t,"border-bottom-width");return t.clientHeight+e+n}(t);return{width:o,height:c}}var a=16384;function s(t,e){return void 0===e&&(e={}),t.toBlob?new Promise((function(n){t.toBlob(n,e.type?e.type:"image/png",e.quality?e.quality:1)})):new Promise((function(n){for(var r=window.atob(t.toDataURL(e.type?e.type:void 0,e.quality?e.quality:void 0).split(",")[1]),i=r.length,o=new Uint8Array(i),u=0;u<i;u+=1)o[u]=r.charCodeAt(u);n(new Blob([o],{type:e.type?e.type:"image/png"}))}))}function l(t){return new Promise((function(e,n){var r=new Image;r.decode=function(){return e(r)},r.onload=function(){return e(r)},r.onerror=n,r.crossOrigin="anonymous",r.decoding="async",r.src=t}))}function f(t){return e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Promise.resolve().then((function(){return(new XMLSerializer).serializeToString(t)})).then(encodeURIComponent).then((function(t){return"data:image/svg+xml;charset=utf-8,".concat(t)}))]}))}))}function h(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u;return n(this,(function(n){return e="http://www.w3.org/2000/svg",o=document.createElementNS(e,"svg"),u=document.createElementNS(e,"foreignObject"),o.setAttribute("width","".concat(r)),o.setAttribute("height","".concat(i)),o.setAttribute("viewBox","0 0 ".concat(r," ").concat(i)),u.setAttribute("width","100%"),u.setAttribute("height","100%"),u.setAttribute("x","0"),u.setAttribute("y","0"),u.setAttribute("externalResourcesRequired","true"),o.appendChild(u),u.appendChild(t),[2,f(o)]}))}))}var d=function(t,e){if(t instanceof e)return!0;var n=Object.getPrototypeOf(t);return null!==n&&(n.constructor.name===e.name||d(n,e))};function v(t,e,n){var r=".".concat(t,":").concat(e),i=n.cssText?function(t){var e=t.getPropertyValue("content");return"".concat(t.cssText," content: '").concat(e.replace(/'|"/g,""),"';")}(n):function(t){return o(t).map((function(e){var n=t.getPropertyValue(e),r=t.getPropertyPriority(e);return"".concat(e,": ").concat(n).concat(r?" !important":"",";")})).join(" ")}(n);return document.createTextNode("".concat(r,"{").concat(i,"}"))}function p(t,e,n){var r=window.getComputedStyle(t,n),o=r.getPropertyValue("content");if(""!==o&&"none"!==o){var u=i();try{e.className="".concat(e.className," ").concat(u)}catch(t){return}var c=document.createElement("style");c.appendChild(v(u,n,r)),e.appendChild(c)}}var g="application/font-woff",m="image/jpeg",w={woff:g,woff2:g,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:m,jpeg:m,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function b(t){var e=function(t){var e=/\.([^./]*?)$/g.exec(t);return e?e[1]:""}(t).toLowerCase();return w[e]||""}function y(t){return-1!==t.search(/^(data:)/)}function x(t,e){return"data:".concat(e,";base64,").concat(t)}function S(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){switch(n.label){case 0:return[4,fetch(t,r)];case 1:if(404===(e=n.sent()).status)throw new Error('Resource "'.concat(e.url,'" not found'));return[4,e.blob()];case 2:return o=n.sent(),[2,new Promise((function(t,n){var r=new FileReader;r.onerror=n,r.onloadend=function(){try{t(i({res:e,result:r.result}))}catch(t){n(t)}},r.readAsDataURL(o)}))]}}))}))}var E={};function C(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u,c,a;return n(this,(function(n){switch(n.label){case 0:if(e=function(t,e,n){var r=t.replace(/\?.*/,"");return n&&(r=t),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?"[".concat(e,"]").concat(r):r}(t,r,i.includeQueryParams),null!=E[e])return[2,E[e]];i.cacheBust&&(t+=(/\?/.test(t)?"&":"?")+(new Date).getTime()),n.label=1;case 1:return n.trys.push([1,3,,4]),[4,S(t,i.fetchRequestInit,(function(t){var e=t.res,n=t.result;return r||(r=e.headers.get("Content-Type")||""),function(t){return t.split(/,/)[1]}(n)}))];case 2:return u=n.sent(),o=x(u,r),[3,4];case 3:return c=n.sent(),o=i.imagePlaceholder||"",a="Failed to fetch resource: ".concat(t),c&&(a="string"==typeof c?c:c.message),a&&console.warn(a),[3,4];case 4:return E[e]=o,[2,o]}}))}))}function P(t){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){return"data:,"===(e=t.toDataURL())?[2,t.cloneNode(!1)]:[2,l(e)]}))}))}function R(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return t.currentSrc?(e=document.createElement("canvas"),i=e.getContext("2d"),e.width=t.clientWidth,e.height=t.clientHeight,null==i||i.drawImage(t,0,0,e.width,e.height),[2,l(e.toDataURL())]):(o=t.poster,u=b(o),[4,C(o,u,r)]);case 1:return[2,l(n.sent())]}}))}))}function T(t){var r;return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return e.trys.push([0,3,,4]),(null===(r=null==t?void 0:t.contentDocument)||void 0===r?void 0:r.body)?[4,L(t.contentDocument.body,{},!0)]:[3,2];case 1:return[2,e.sent()];case 2:return[3,4];case 3:return e.sent(),[3,4];case 4:return[2,t.cloneNode(!1)]}}))}))}function A(t,e){return d(e,Element)&&(function(t,e){var n=e.style;if(n){var r=window.getComputedStyle(t);r.cssText?(n.cssText=r.cssText,n.transformOrigin=r.transformOrigin):o(r).forEach((function(i){var o=r.getPropertyValue(i);if("font-size"===i&&o.endsWith("px")){var u=Math.floor(parseFloat(o.substring(0,o.length-2)))-.1;o="".concat(u,"px")}d(t,HTMLIFrameElement)&&"display"===i&&"inline"===o&&(o="block"),"d"===i&&e.getAttribute("d")&&(o="path(".concat(e.getAttribute("d"),")")),n.setProperty(i,o,r.getPropertyPriority(i))})),__mxRound(n)}}(t,e),function(t,e){p(t,e,":before"),p(t,e,":after")}(t,e),function(t,e){d(t,HTMLTextAreaElement)&&(e.innerHTML=t.value),d(t,HTMLInputElement)&&e.setAttribute("value",t.value)}(t,e),function(t,e){if(d(t,HTMLSelectElement)){var n=e,r=Array.from(n.children).find((function(e){return t.value===e.getAttribute("value")}));r&&r.setAttribute("selected","")}}(t,e)),e}function L(t,r,i){return e(this,void 0,void 0,(function(){return n(this,(function(u){return i||!r.filter||r.filter(t)?[2,Promise.resolve(t).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){return d(t,HTMLCanvasElement)?[2,P(t)]:d(t,HTMLVideoElement)?[2,R(t,r)]:d(t,HTMLIFrameElement)?[2,T(t)]:[2,t.cloneNode(!1)]}))}))}(t,r)})).then((function(i){return function(t,r,i){var u,c;return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return e=[],0===(e=null!=(a=t).tagName&&"SLOT"===a.tagName.toUpperCase()&&t.assignedNodes?o(t.assignedNodes()):d(t,HTMLIFrameElement)&&(null===(u=t.contentDocument)||void 0===u?void 0:u.body)?o(t.contentDocument.body.childNodes):o((null!==(c=t.shadowRoot)&&void 0!==c?c:t).childNodes)).length||d(t,HTMLVideoElement)?[2,r]:[4,e.reduce((function(t,e){return t.then((function(){return L(e,i)})).then((function(t){t&&r.appendChild(t)}))}),Promise.resolve())];case 1:return n.sent(),[2,r]}var a}))}))}(t,i,r)})).then((function(e){return A(t,e)})).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c,a,s,l,f,h,d,v,p;return n(this,(function(n){switch(n.label){case 0:if(0===(e=t.querySelectorAll?t.querySelectorAll("use"):[]).length)return[2,t];i={},p=0,n.label=1;case 1:return p<e.length?(o=e[p],(u=o.getAttribute("xlink:href"))?(c=t.querySelector(u),a=document.querySelector(u),c||!a||i[u]?[3,3]:(s=i,l=u,[4,L(a,r,!0)])):[3,3]):[3,4];case 2:s[l]=n.sent(),n.label=3;case 3:return p++,[3,1];case 4:if((f=Object.values(i)).length){for(h="http://www.w3.org/1999/xhtml",(d=document.createElementNS(h,"svg")).setAttribute("xmlns",h),d.style.position="absolute",d.style.width="0",d.style.height="0",d.style.overflow="hidden",d.style.display="none",v=document.createElementNS(h,"defs"),d.appendChild(v),p=0;p<f.length;p++)v.appendChild(f[p]);t.appendChild(d)}return[2,t]}}))}))}(t,r)}))]:[2,null]}))}))}var N=/url\((['"]?)([^'"]+?)\1\)/g,k=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,I=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function D(t,r,i,o,u){return e(this,void 0,void 0,(function(){var e,c,a,s;return n(this,(function(n){switch(n.label){case 0:return n.trys.push([0,5,,6]),e=i?function(t,e){if(t.match(/^[a-z]+:\/\//i))return t;if(t.match(/^\/\//))return window.location.protocol+t;if(t.match(/^[a-z]+:/i))return t;var n=document.implementation.createHTMLDocument(),r=n.createElement("base"),i=n.createElement("a");return n.head.appendChild(r),n.body.appendChild(i),e&&(r.href=e),i.href=t,i.href}(r,i):r,c=b(r),a=void 0,u?[4,u(e)]:[3,2];case 1:return s=n.sent(),a=x(s,c),[3,4];case 2:return[4,C(e,c,o)];case 3:a=n.sent(),n.label=4;case 4:return[2,t.replace((l=r,f=l.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1"),new RegExp("(url\\(['\"]?)(".concat(f,")(['\"]?\\))"),"g")),"$1".concat(a,"$3"))];case 5:return n.sent(),[3,6];case 6:return[2,t]}var l,f}))}))}function M(t){return-1!==t.search(N)}function H(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){return M(t)?(e=function(t,e){var n=e.preferredFontFormat;return n?t.replace(I,(function(t){for(;;){var e=k.exec(t)||[],r=e[0],i=e[2];if(!i)return"";if(i===n)return"src: ".concat(r,";")}})):t}(t,i),o=function(t){var e=[];return t.replace(N,(function(t,n,r){return e.push(r),t})),e.filter((function(t){return!y(t)}))}(e),[2,o.reduce((function(t,e){return t.then((function(t){return D(t,e,r,i)}))}),Promise.resolve(e))]):[2,t]}))}))}function V(t,r,i){var o;return e(this,void 0,void 0,(function(){var e,u;return n(this,(function(n){switch(n.label){case 0:return(e=null===(o=r.style)||void 0===o?void 0:o.getPropertyValue(t))?[4,H(e,null,i)]:[3,2];case 1:return u=n.sent(),r.style.setProperty(t,u,r.style.getPropertyPriority(t)),[2,!0];case 2:return[2,!1]}}))}))}function F(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,V("background",t,r)];case 1:return e.sent()?[3,3]:[4,V("background-image",t,r)];case 2:e.sent(),e.label=3;case 3:return[4,V("mask",t,r)];case 4:return e.sent()?[3,6]:[4,V("mask-image",t,r)];case 5:e.sent(),e.label=6;case 6:return[2]}}))}))}function j(t,r){return e(this,void 0,void 0,(function(){var e,i,o;return n(this,(function(n){switch(n.label){case 0:return(e=d(t,HTMLImageElement))&&!y(t.src)||d(t,SVGImageElement)&&!y(t.href.baseVal)?[4,C(i=e?t.src:t.href.baseVal,b(i),r)]:[2];case 1:return o=n.sent(),[4,new Promise((function(n,r){t.onload=n,t.onerror=r;var i=t;i.decode&&(i.decode=n),"lazy"===i.loading&&(i.loading="eager"),e?(t.srcset="",t.src=o):t.href.baseVal=o}))];case 2:return n.sent(),[2]}}))}))}function q(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return e=o(t.childNodes),i=e.map((function(t){return U(t,r)})),[4,Promise.all(i).then((function(){return t}))];case 1:return n.sent(),[2]}}))}))}function U(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return d(t,Element)?[4,F(t,r)]:[3,4];case 1:return e.sent(),[4,j(t,r)];case 2:return e.sent(),[4,q(t,r)];case 3:e.sent(),e.label=4;case 4:return[2]}}))}))}var O={};function B(t){return e(this,void 0,void 0,(function(){var e,r;return n(this,(function(n){switch(n.label){case 0:return null!=(e=O[t])?[2,e]:[4,fetch(t)];case 1:return[4,n.sent().text()];case 2:return r=n.sent(),e={url:t,cssText:r},O[t]=e,[2,e]}}))}))}function z(t,r){return e(this,void 0,void 0,(function(){var i,o,u,c,a=this;return n(this,(function(s){return i=t.cssText,o=/url\(["']?([^"')]+)["']?\)/g,u=i.match(/url\([^)]+\)/g)||[],c=u.map((function(u){return e(a,void 0,void 0,(function(){var e;return n(this,(function(n){return(e=u.replace(o,"$1")).startsWith("https://")||(e=new URL(e,t.url).href),[2,S(e,r.fetchRequestInit,(function(t){var e=t.result;return i=i.replace(u,"url(".concat(e,")")),[u,e]}))]}))}))})),[2,Promise.all(c).then((function(){return i}))]}))}))}function W(t){if(null==t)return[];for(var e=[],n=t.replace(/(\/\*[\s\S]*?\*\/)/gi,""),r=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){if(null===(u=r.exec(n)))break;e.push(u[0])}n=n.replace(r,"");for(var i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o=new RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){var u;if(null===(u=i.exec(n))){if(null===(u=o.exec(n)))break;i.lastIndex=o.lastIndex}else o.lastIndex=i.lastIndex;e.push(u[0])}return e}function $(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){return e=[],i=[],t.forEach((function(e){if("cssRules"in e)try{o(e.cssRules||[]).forEach((function(t,n){if(t.type===CSSRule.IMPORT_RULE){var o=n+1,u=B(t.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){try{e.insertRule(t,t.startsWith("@import")?o+=1:e.cssRules.length)}catch(e){console.error("Error inserting rule from remote css",{rule:t,error:e})}}))})).catch((function(t){console.error("Error loading remote css",t.toString())}));i.push(u)}}))}catch(o){var n=t.find((function(t){return null==t.href}))||document.styleSheets[0];null!=e.href&&i.push(B(e.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){n.insertRule(t,e.cssRules.length)}))})).catch((function(t){console.error("Error loading remote stylesheet",t)}))),console.error("Error inlining remote css file",o)}})),[2,Promise.all(i).then((function(){return t.forEach((function(t){if("cssRules"in t)try{o(t.cssRules||[]).forEach((function(t){e.push(t)}))}catch(e){console.error("Error while reading CSS rules from ".concat(t.href),e)}})),e}))]}))}))}function _(t){return t.filter((function(t){return t.type===CSSRule.FONT_FACE_RULE})).filter((function(t){return M(t.style.getPropertyValue("src"))}))}function G(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:if(null==t.ownerDocument)throw new Error("Provided element is not within a Document");return[4,$(o(t.ownerDocument.styleSheets),r)];case 1:return[2,_(e.sent())]}}))}))}function J(t,r){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return[4,G(t,r)];case 1:return e=n.sent(),[4,Promise.all(e.map((function(t){var e=t.parentStyleSheet?t.parentStyleSheet.href:null;return H(t.cssText,e,r)})))];case 2:return[2,n.sent().join("\n")]}}))}))}function Q(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c;return n(this,(function(n){switch(n.label){case 0:return null==r.fontEmbedCSS?[3,1]:(i=r.fontEmbedCSS,[3,5]);case 1:return r.skipFonts?(o=null,[3,4]):[3,2];case 2:return[4,J(t,r)];case 3:o=n.sent(),n.label=4;case 4:i=o,n.label=5;case 5:return(e=i)&&(u=document.createElement("style"),c=document.createTextNode(e),u.appendChild(c),t.firstChild?t.insertBefore(u,t.firstChild):t.appendChild(u)),[2]}}))}))}function X(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,L(t,r,!0)];case 1:return[4,Q(u=n.sent(),r)];case 2:return n.sent(),[4,U(u,r)];case 3:return n.sent(),function(t,e){var n=t.style;e.backgroundColor&&(n.backgroundColor=e.backgroundColor),e.width&&(n.width="".concat(e.width,"px")),e.height&&(n.height="".concat(e.height,"px"));var r=e.style;null!=r&&Object.keys(r).forEach((function(t){n[t]=r[t]}))}(u,r),[4,h(u,i,o)];case 4:return[2,n.sent()]}}))}))}function K(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u,s,f,h,d,v;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,X(t,__mxZoom(r,i,o))];case 1:return[4,l(n.sent())];case 2:return u=n.sent(),s=document.createElement("canvas"),f=s.getContext("2d"),h=r.pixelRatio||function(){var t,e;try{e=process}catch(t){}var n=e&&e.env?e.env.devicePixelRatio:null;return n&&(t=parseInt(n,10),Number.isNaN(t)&&(t=1)),t||window.devicePixelRatio||1}(),d=r.canvasWidth||i,v=r.canvasHeight||o,s.width=d*h,s.height=v*h,r.skipAutoScale||function(t){(t.width>a||t.height>a)&&(t.width>a&&t.height>a?t.width>t.height?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a):t.width>a?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a))}(s),s.style.width="".concat(d),s.style.height="".concat(v),r.backgroundColor&&(f.fillStyle=r.backgroundColor,f.fillRect(0,0,s.width,s.height)),f.drawImage(u,0,0,s.width,s.height),[2,s]}}))}))}t.getFontEmbedCSS=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,J(t,r)]}))}))},t.toBlob=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[4,s(e.sent())];case 2:return[2,e.sent()]}}))}))},t.toCanvas=K,t.toJpeg=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL("image/jpeg",r.quality||1)]}}))}))},t.toPixelData=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,K(t,r)];case 1:return u=n.sent(),[2,u.getContext("2d").getImageData(0,0,i,o).data]}}))}))},t.toPng=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL()]}}))}))},t.toSvg=X}));
   return module.exports;
 })();
 
@@ -1648,7 +1652,8 @@ function buildSection(msgEl) {
   const blocks = [...msgEl.querySelectorAll(".mari-message-bubble, .mari-chat-style-text")].filter((e) => !e.parentElement.closest(".mari-message-bubble, .mari-chat-style-text"));
   const content = tr || [...msgEl.querySelectorAll(".mari-message-content")].find((e) => !e.hasAttribute("data-ptx-hidden") && !e.closest(".ptx-view"))
     || msgEl.querySelector(".mari-message-content");
-  const paras = ptx.length ? ptx.flatMap((v) => toParas(v)) : content ? toParas(content) : blocks.flatMap((b) => toParas(b));
+  // 0.13.0 소품 자리(paras.props)에 소품 그림 칸 · 여러 칸(문단 번역 사본 · 단체 대화 칸)을 이을 때도 자리를 잃지 않게(joinParas)
+  const paras = placeProps(ptx.length ? joinParas(ptx.map((v) => toParas(v))) : content ? toParas(content) : joinParas(blocks.map((b) => toParas(b))));
   if (!paras.length) paras.push(h("p", null, ""));
   // 0.11.0 삽화: 메시지 안 갤러리 그림 → 메시지 끝 그림 칸(글 칸은 비움)
   const seen = new Set();
@@ -1668,9 +1673,13 @@ function makeFig({ kind = "ill", src = "", caption = "", key = "", suggest = "" 
   const img = h("img", { class: "mxfig-img", src, alt: "", draggable: "false" });
   const fig = h("figure", { class: "mxfig", contenteditable: "false", "data-kind": kind === "prop" ? "prop" : "ill", "data-key": key || kind, "data-suggest": String(suggest || "").slice(0, 60) || null }, cap, img);
   // 그림이 다 오면(소품은 뜬 뒤에 들어옴) 높이를 맞추고, 보이는 쪽 사본을 다시 그림
-  img.addEventListener("load", () => { fitFig(fig); if (UI?.doc?.contains(fig)) { UI.pagesDirty = true; schedulePages(); } });
+  img.addEventListener("load", () => figLoaded(fig));
   figHoldOnce();
   return fig;
+}
+function figLoaded(fig) {
+  fitFig(fig);
+  if (UI?.doc?.contains(fig)) { UI.pagesDirty = true; schedulePages(); }
 }
 // 길게 누르기: 보이는 카드는 쪽 사본(복제)이라 그림 칸마다 걸지 않고 문서에서 한 번 받음
 let figHoldReady = false;
@@ -1763,22 +1772,37 @@ function storedTranslation(row) {
 // (HTML 실시간 미리보기 같은 확장이 없을 때 · 저장된 번역문을 쓸 때). 글 문단에서는 빼고 자리와 HTML을 남김(paras.props)
 const PROP_AT = "MXPROPAT";
 const PROP_AT_RE = new RegExp(`^\\s*${PROP_AT}(\\d+)${PROP_AT}\\s*$`);
+const propMark = (n) => `${PROP_AT}${n}${PROP_AT}`;
 /** 저장된 글(번역문 등)에서 소품 코드 덩어리를 뽑음 → { text(그 자리는 자리표 문단), props: [html] } */
 function pullPropFences(text) {
   const props = [];
-  let t = String(text ?? "").replace(/```[ \t]*html[^\n]*\n([\s\S]*?)\n?[ \t]*```/gi, (_, body) => `\n\n${PROP_AT}${props.push(body.trim()) - 1}${PROP_AT}\n\n`);
+  let t = String(text ?? "").replace(/```[ \t]*html[^\n]*\n([\s\S]*?)\n?[ \t]*```/gi, (_, body) => `\n\n${propMark(props.push(body.trim()) - 1)}\n\n`);
   // ```go 안에 ```html을 넣는 꼴: 안쪽을 뽑고 남은 바깥 껍데기는 지움
   t = t.replace(new RegExp("```[ \\t]*go[^\\n]*\\n\\s*((?:" + PROP_AT + "\\d+" + PROP_AT + "\\s*)+)```", "gi"), (_, marks) => `\n\n${marks.trim()}\n\n`);
   return { text: t, props };
 }
-/** 자리표 문단을 빼고 자리를 남김 → 같은 배열(props: [{ at, html }]) */
+/** 자리표 문단을 빼고 자리를 남김 → 새 배열(props: [{ at, html }]) · 이미 있던 자리(paras.props · 화면 코드 덩어리)도 같은 차례로 옮김 */
 function takePropMarks(paras, props) {
   const out = [];
   out.props = [];
-  for (const p of paras) {
+  const had = [...(paras?.props || [])].sort((a, b) => a.at - b.at);
+  let k = 0;
+  paras.forEach((p, i) => {
+    while (k < had.length && had[k].at <= i) out.props.push({ at: out.length, html: had[k++].html });
     const m = PROP_AT_RE.exec(p?.textContent || "");
     if (m && props[Number(m[1])] != null) out.props.push({ at: out.length, html: props[Number(m[1])] });
     else out.push(p);
+  });
+  while (k < had.length) out.props.push({ at: out.length, html: had[k++].html });
+  return out;
+}
+/** 여러 문단 배열을 하나로 · 소품 자리(props)도 이어 붙임 */
+function joinParas(list) {
+  const out = [];
+  out.props = [];
+  for (const ps of list) {
+    for (const pr of ps.props || []) out.props.push({ at: out.length + pr.at, html: pr.html });
+    out.push(...ps);
   }
   return out;
 }
@@ -1808,6 +1832,546 @@ function textToParas(text) {
     .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
   return takePropMarks(toParas(div), pulled.props);
 }
+// ───────────────────────── 소품 그림 (0.13.0) ─────────────────────────
+// 글에서 뺀 소품 코드 덩어리 자리(paras.props)에 그림 칸을 넣고, 소품 HTML을 스크립트를 끈 격리 칸에 그려 그림(PNG)으로 뜸
+//  · 바깥 그림 · 배경은 막음(빈칸) · 스크립트로 채우는 소품은 처음 모양만 · 높이는 PROP_MAX_HEIGHT까지
+//  · 움직이는 소품은 끝 모습으로 멈춰서 · 그림자 · 바깥 여백까지 재서 아래가 안 잘리게
+//  · 소품 한글 글꼴: 구글 글꼴 중 한국어가 든 38개 · 소품에 든 한글이 있는 조각만 받아 data:로 넣음(글자 내용은 바깥에 안 보냄 · 받기 5초까지)
+//  · 바깥 요청은 구글 글꼴(fonts.googleapis.com · fonts.gstatic.com)만 · 못 받으면 기본 글꼴로 그림
+const PROP_W = 420; // 소품을 그리는 폭(폰 채팅 말풍선 정도) → 카드 글 폭에 맞춰 늘어남
+const PROP_MAX_HEIGHT = 1200;
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/** 소품 문서: 바깥 주소 · 저장소 · 폼 · 스크립트 없음 · fontCss = 소품 한글 글꼴(data: 주소 @font-face만 · font-src data:) */
+function propDoc(html, fontCss = "") {
+  const policy = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'none'; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  const fonts = fontCss ? `<style>${String(fontCss).replace(/</g, "")}</style>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent!important;touch-action:pan-y}body{overflow-x:auto;overflow-y:hidden;color:#222;font:14px/1.45 system-ui,sans-serif}img,svg,video,canvas{max-width:100%;height:auto}pre{max-width:100%;overflow:auto}</style>${fonts}</head><body>${html}</body></html>`;
+}
+
+// 재기 · 뜨기 정리
+//  ① 움직임 끝 상태: 문서의 CSS 애니메이션 · 트랜지션을 다 끝냄(무한 반복은 첫 바퀴 끝) → 「차례로 나타나는 메시지」가 다 보인 모습
+//  ② 높이: 문서 맨 위(html)부터 잼 · 맨 위 요소의 바깥 여백이 body 위치로 빠져나가도(여백 겹침) 아래가 안 잘림
+//         요소의 그림자 · 회전(transform) · 맨 바깥 요소의 아래 여백까지 넣음 · overflow로 잘리는 안쪽은 뺌
+//  ③ 뜨기 정리(stillSvg): 그리는 도구가 복사한 animation · transition을 지움(그림 속에서 처음 프레임으로 되돌아가 빈 말풍선이 되던 것)
+//         웹킷이 둥근 모서리를 「corner: … superellipse(1)」로 적어 그림에서 네모가 되던 것을 border-radius로
+const { propHeight, settleAnimations, stillSvg } = (() => {
+  /** 문서의 움직임을 끝 상태로 멈춤 · 멈춘 수 */
+  function settleAnimations(doc) {
+    let n = 0;
+    let list = [];
+    try { list = doc?.getAnimations?.() || []; } catch { list = []; }
+    for (const a of list) {
+      try {
+        const t = a.effect?.getComputedTiming?.() || {};
+        const lap = Number(t.duration) || 0;
+        if (Number.isFinite(t.endTime) && Number.isFinite(t.activeDuration)) a.finish();
+        else a.currentTime = Math.max(0, (Number(t.delay) || 0) + Math.max(0, lap - 1)); // 무한 반복: 첫 바퀴 끝
+        a.pause();
+        n++;
+      } catch { /* 못 멈추면 그대로 */ }
+    }
+    return n;
+  }
+  const SHADOW = /(inset\s+)?(?:rgba?\([^)]*\)\s+|#[0-9a-f]+\s+|[a-z]+\s+)?(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+(-?[\d.]+)px)?(?:\s+(-?[\d.]+)px)?/gi;
+  /** 그림자가 아래로 나가는 길이(px) · 안쪽 그림자는 0 */
+  function shadowBelow(value) {
+    const v = String(value || "");
+    if (!v || v === "none") return 0;
+    let most = 0;
+    for (const m of v.matchAll(SHADOW)) {
+      if (m[1] || /\binset\b/i.test(m[0])) continue;
+      const y = Number(m[3]) || 0, blur = Math.max(0, Number(m[4]) || 0), spread = Number(m[5]) || 0;
+      most = Math.max(most, y + blur + spread);
+    }
+    return Math.max(0, most);
+  }
+  const dropBelow = (filter) => {
+    let most = 0;
+    for (const m of String(filter || "").matchAll(/drop-shadow\(([^()]*(?:\([^()]*\)[^()]*)*)\)/gi)) most = Math.max(most, shadowBelow(m[1]));
+    return most;
+  };
+  /** 지금 모습 그대로의 소품 높이(px · 정수) */
+  function measureProp(doc) {
+    const body = doc?.body;
+    if (!body) return 0;
+    const win = doc.defaultView || window;
+    const origin = doc.documentElement.getBoundingClientRect().top;
+    let bottom = 0;
+    const walk = (el, clip, top) => {
+      let cs;
+      try { cs = win.getComputedStyle(el); } catch { return; }
+      if (cs.display === "none") return;
+      const r = el.getBoundingClientRect();
+      if (r.width || r.height) {
+        let b = r.bottom + Math.max(shadowBelow(cs.boxShadow), dropBelow(cs.filter));
+        if (top) b = Math.max(b, r.bottom + Math.max(0, parseFloat(cs.marginBottom) || 0));
+        bottom = Math.max(bottom, Math.min(b, clip) - origin);
+      }
+      const cut = /(hidden|clip|scroll|auto)/.test(cs.overflowY || cs.overflow) && el !== body ? Math.min(clip, r.bottom) : clip;
+      for (const c of el.children) if (!/^(SCRIPT|STYLE|LINK|META|TITLE|TEMPLATE)$/.test(c.tagName)) walk(c, cut, el === body);
+    };
+    walk(body, Infinity, false);
+    try {
+      const range = doc.createRange();
+      range.selectNodeContents(body);
+      bottom = Math.max(bottom, range.getBoundingClientRect().bottom - origin);
+    } catch { /* 요소로 잰 높이로 */ }
+    return Math.ceil(bottom);
+  }
+  /** 글꼴이 다 온 뒤 움직임을 끝내고 잰 높이 */
+  async function propHeight(doc) {
+    settleAnimations(doc);
+    // 바깥 창의 rAF(웹킷은 스크립트를 끈 칸 안의 rAF를 돌리지 않음)
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    return measureProp(doc);
+  }
+  /** 뜬 SVG(data: 주소) 정리: 움직임 지우기 · 웹킷 둥근 모서리 적는 법 고치기 */
+  function stillSvg(url) {
+    const at = String(url).indexOf(",");
+    const head = String(url).slice(0, at + 1);
+    const fix = (css) => css
+      .replace(/(^|[;{\s])(?:-webkit-)?(?:animation|transition)(?:-[a-z-]+)?\s*:[^;}]*(;|(?=}|$))/gi, "$1")
+      .replace(/(^|[;{\s])corner\s*:\s*([^;}]*?)\s*(;|(?=}|$))/gi, (all, a, v, end) => {
+        if (/^normal$/i.test(v)) return `${a}border-radius: 0px${end}`;
+        const radius = v.replace(/\s+(?:superellipse\(1\)|round)$/i, "");
+        return /^[\d.\spx%/-]+$/i.test(radius) ? `${a}border-radius: ${radius}${end}` : all; // 둥근 모양이 아닌 모서리(superellipse(2) 등)는 그대로
+      });
+    // 글 안은 건드리지 않고 style 속성 · <style> 칸만
+    const svg = decodeURIComponent(String(url).slice(at + 1))
+      .replace(/(\sstyle=")([^"]*)"/g, (_, a, css) => `${a}${fix(css)}"`)
+      .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, a, css, b) => a + fix(css) + b);
+    return head + encodeURIComponent(svg);
+  }
+  return { propHeight, settleAnimations, stillSvg };
+})();
+
+// 소품 한글 글꼴
+//  ① 모델이 고른 글꼴: 소품 font-family에 아래 38개(구글 글꼴 중 한국어가 든 것 전부) 이름이 있으면 그 글꼴
+//  ② 짝 맞추기: 목록 글꼴이 없는 글꼴 목록은 종류(명조 · 고딕 · 고정폭 · 손글씨 · 굵은 제목)를 보고 짝 글꼴
+//  - 한 글꼴로 통일: 정해진 한글 글꼴을 그 목록 맨 앞에 두고 영어 · 숫자 조각까지 받음 → 한 요소의 한글 · 영어 · 숫자가 같은 글꼴 · 기기 글꼴에 기대지 않음
+//    예외 고정폭(목록이 monospace 종류이거나 나눔고딕코딩): 한글 조각만 · 자리 그대로(generic 바로 앞) → 영어 · 숫자는 원래 고정폭
+//  - 받기: 구글 글꼴 css2를 읽고, 소품 글에 든 한글이 들어 있는 조각(unicode-range)만 받아 data:로 소품 문서에 넣음
+//    소품 칸 CSP(font-src data:만)는 그대로 · 글자를 바깥에 보내지 않음(조각 파일 주소만 요청) · 목록 밖 이름으로는 바깥 요청을 만들지 않음
+const { prepareProp } = (() => {
+  const KO_FONTS = [
+    ["Asta Sans", "sans", [300, 400, 500, 600, 700, 800]],
+    ["Bagel Fat One", "display", [400]],
+    ["Black And White Picture", "display", [400]],
+    ["Black Han Sans", "display", [400]],
+    ["Cute Font", "hand", [400]],
+    ["Diphylleia", "serif", [400]],
+    ["Do Hyeon", "display", [400]],
+    ["Dokdo", "hand", [400]],
+    ["Dongle", "sans", [300, 400, 700]],
+    ["East Sea Dokdo", "hand", [400]],
+    ["Gaegu", "hand", [300, 400, 700]],
+    ["Gamja Flower", "hand", [400]],
+    ["Gasoek One", "display", [400]],
+    ["Gothic A1", "sans", [100, 200, 300, 400, 500, 600, 700, 800, 900]],
+    ["Gowun Batang", "serif", [400, 700]],
+    ["Gowun Dodum", "sans", [400]],
+    ["Grandiflora One", "serif", [400]],
+    ["Gugi", "display", [400]],
+    ["Hahmlet", "serif", [100, 200, 300, 400, 500, 600, 700, 800, 900]],
+    ["Hi Melody", "hand", [400]],
+    ["IBM Plex Sans KR", "sans", [100, 200, 300, 400, 500, 600, 700]],
+    ["Jua", "display", [400]],
+    ["Kirang Haerang", "display", [400]],
+    ["Moirai One", "display", [400]],
+    ["Nanum Brush Script", "hand", [400]],
+    ["Nanum Gothic", "sans", [400, 700, 800]],
+    ["Nanum Gothic Coding", "mono", [400, 700]],
+    ["Nanum Myeongjo", "serif", [400, 700, 800]],
+    ["Nanum Pen Script", "hand", [400]],
+    ["Noto Sans KR", "sans", [100, 200, 300, 400, 500, 600, 700, 800, 900]],
+    ["Noto Serif KR", "serif", [200, 300, 400, 500, 600, 700, 800, 900]],
+    ["Orbit", "sans", [400]],
+    ["Poor Story", "hand", [400]],
+    ["Single Day", "hand", [400]],
+    ["Song Myung", "serif", [400]],
+    ["Stylish", "hand", [400]],
+    ["Sunflower", "sans", [300, 500, 700]],
+    ["Yeon Sung", "hand", [400]],
+  ];
+  // 작게 생긴 글꼴 크기 맞추기 → @font-face size-adjust(%)
+  //  잰 법: 100px에서 한글 18자 글자마다 잉크 높이 × 폭 평균 → Noto Sans KR 대비 √(넓이 비) · 0.9 아래인 것만 1/비율로 키움 · 150% 넘지 않음
+  //  사파리 17+(iOS 17+) · 크롬 92+ 지원 · 안 되는 브라우저는 예전 크기 그대로(칸 높이는 글꼴이 다 온 뒤 잼)
+  const SIZE_ADJUST = {
+    "Black And White Picture": 121, "Black Han Sans": 113, "Cute Font": 150, "Do Hyeon": 118, "Dokdo": 150, "Dongle": 150,
+    "East Sea Dokdo": 150, "Gaegu": 135, "Gamja Flower": 132, "Hi Melody": 138, "Kirang Haerang": 122, "Nanum Brush Script": 138,
+    "Nanum Pen Script": 146, "Poor Story": 118, "Single Day": 118, "Stylish": 123,
+  };
+  // 짝 맞추기 기본값
+  const PAIR = { serif: "Gowun Batang", sans: "Noto Sans KR", mono: "Nanum Gothic Coding", hand: "Nanum Pen Script", display: "Black Han Sans" };
+
+  const BY_LOWER = new Map(KO_FONTS.map(([n, kind, w]) => [n.toLowerCase(), { name: n, kind, weights: w }]));
+  const strip = (s) => String(s).trim().replace(/^["']|["']$/g, "").trim();
+  /** 목록 이름이면 바른 이름 · 아니면 null (대소문자 · 따옴표 무시) */
+  const knownFont = (name) => BY_LOWER.get(strip(name).toLowerCase())?.name || null;
+
+  const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|math|emoji|fangsong)$/i;
+  // 이름 → 종류 (먼저 맞는 것) · 모르는 이름이면 generic 끝값 · 그것도 없으면 고딕
+  const KINDS = [
+    ["mono", /courier|mono|consol|menlo|typewriter|special elite|lucida console|ocr|source code|fira code|jetbrains|inconsolata|vt323|press start/i],
+    ["hand", /caveat|dancing|pacifico|indie flower|homemade|shadows into|kalam|patrick hand|satisfy|great vibes|brush|script|comic|marker|bradley|snell|chalk|noteworthy|gloria|architects|reenie|handwrit|^cursive$|kristen|sacramento|amatic/i],
+    ["display", /impact|bebas|oswald|anton|league gothic|alfa slab|abril|archivo black|black ops|bungee|arial black|haettenschweiler|poster|stencil|^fantasy$|rockwell extra/i],
+    ["serif", /georgia|times|garamond|baskerville|playfair|merriweather|old standard|crimson|lora|pt serif|noto serif|didot|bodoni|cormorant|im fell|cheltenham|palatino|cambria|book antiqua|minion|myeongjo|batang|^serif$|ui-serif|unifraktur|old english|libre caslon|spectral/i],
+    ["sans", /helvetica|arial|system-ui|apple-system|segoe ui|roboto|inter\b|sf pro|verdana|tahoma|open sans|lato|montserrat|noto sans|gothic|dotum|gulim|sans-serif|ui-sans|trebuchet|futura|avenir/i],
+  ];
+  const kindOf = (names) => {
+    for (const n of names) for (const [k, re] of KINDS) if (re.test(n)) return k;
+    return "sans";
+  };
+
+  /**
+   * 글꼴 목록 하나 → { value(바꾼 목록), fonts(쓰는 목록 글꼴 이름들), whole(영어 · 숫자까지 그 글꼴로 쓰는 이름들) }
+   *  고정폭이 아니면: 한글 글꼴(모델이 고른 첫 이름 · 없으면 짝)을 맨 앞에 → 글 전체가 그 글꼴
+   *  고정폭이면: 모델이 고른 이름은 그대로 · 짝은 generic 바로 앞 → 한글만 그 글꼴
+   */
+  function pairList(value, q = "'") {
+    let v = String(value), imp = "";
+    const m = /\s*!important\s*$/i.exec(v);
+    if (m) { imp = m[0]; v = v.slice(0, m.index); }
+    const parts = v.split(",").map((s) => s.trim()).filter(Boolean);
+    const known = parts.map(knownFont).filter(Boolean);
+    const kind = kindOf(parts.filter((p) => !knownFont(p)).map(strip));
+    if (known.length) {
+      const lead = known[0];
+      if (kind === "mono" || BY_LOWER.get(lead.toLowerCase()).kind === "mono") return { value, fonts: known, whole: [] };
+      const at = parts.findIndex((p) => knownFont(p) === lead);
+      if (at === 0) return { value, fonts: known, whole: [lead] };
+      parts.unshift(...parts.splice(at, 1));
+      return { value: parts.join(", ") + imp, fonts: known, whole: [lead] };
+    }
+    const pair = PAIR[kind];
+    if (kind === "mono") {
+      const at = parts.findIndex((p) => GENERIC.test(strip(p)));
+      parts.splice(at < 0 ? parts.length : at, 0, `${q}${pair}${q}`);
+      return { value: parts.join(", ") + imp, fonts: [pair], whole: [] };
+    }
+    parts.unshift(`${q}${pair}${q}`);
+    return { value: parts.join(", ") + imp, fonts: [pair], whole: [pair] };
+  }
+
+  const HANGUL = /[ᄀ-ᇿ　-〿㄰-㆏ꥠ-꥿가-퟿]/;
+  const BOLD = /font-weight\s*:\s*(bold|bolder|[6-9]00)|<(b|strong|h[1-6]|th)[\s>]|\bfont\s*:[^;"}]*\b(bold|[6-9]00)\b/i;
+  const MAX_FAMILIES = 4;
+  // 소품에 보이는 글자(태그 · <style> · <script> 빼고 · 흔한 엔티티 풂)
+  const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  const entity = (all, e) => {
+    if (e[0] !== "#") return ENT[e.toLowerCase()] ?? all;
+    const hexy = /^#x/i.test(e);
+    const n = parseInt(e.slice(hexy ? 2 : 1), hexy ? 16 : 10);
+    return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : all;
+  };
+  const textOf = (src) => src
+    .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, entity);
+
+  /**
+   * 소품 HTML → { html(짝 글꼴을 끼운 것), fonts: [{ name, weights, single, latin }], chars(소품에 보이는 글자들) }
+   *  latin = 그 글꼴로 영어 · 숫자까지 그림(조각을 한글 범위로 자르지 않음)
+   *  <style> 안과 style="" 안의 font-family · font 줄임말만 바꿈 · 한글이 없으면 아무것도 안 함
+   */
+  function propFontPlan(html) {
+    const src = String(html ?? "");
+    if (![...src].some((c) => HANGUL.test(c))) return { html: src, fonts: [], chars: "" };
+    const chars = [...new Set([...textOf(src)].filter((c) => c === " " || !/\s/.test(c)))].join("");
+    const used = new Map(); // 이름 → 영어 · 숫자까지 그 글꼴로?
+    const fixList = (v, q) => { const r = pairList(v, q); r.fonts.forEach((f) => used.set(f, used.get(f) || r.whole.includes(f))); return r.value; };
+    // q = 끼울 이름의 따옴표(style='…' 안에서는 ")
+    const fix = (css, q = "'") =>
+      css
+        .replace(/(font-family\s*:\s*)((?:[^;}"]|"[^"]*")+)/gi, (_, a, v) => a + fixList(v, q))
+        .replace(/(\bfont\s*:\s*)([^;}]+)/gi, (all, a, v) => {
+          const m = /^(.*?\d[\d.]*(?:px|em|rem|pt|%|vw|vh|ex|ch)(?:\s*\/\s*[\d.]+[a-z%]*)?\s+)(.+)$/i.exec(v.trim());
+          return m ? a + m[1] + fixList(m[2], q) : all;
+        });
+    const out = src
+      .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, a, css, c) => a + fix(css) + c)
+      // style="…" 안의 &quot;(이름 따옴표)는 '로 풀어서 봄(;가 든 &quot;에서 목록이 끊기지 않게)
+      .replace(/(\sstyle\s*=\s*")([^"]*)(")/gi, (_, a, css, c) => a + fix(css.replace(/&quot;/g, "'")) + c)
+      .replace(/(\sstyle\s*=\s*')([^']*)(')/gi, (_, a, css, c) => a + fix(css, '"') + c);
+    const bold = BOLD.test(src);
+    const fonts = [...used].slice(0, MAX_FAMILIES).map(([name, latin]) => {
+      const w = BY_LOWER.get(name.toLowerCase()).weights;
+      const near = (t) => w.reduce((b, x) => (Math.abs(x - t) < Math.abs(b - t) ? x : b), w[0]);
+      const want = new Set([near(400)]);
+      if (bold && near(700) >= 600) want.add(near(700));
+      return { name, weights: [...want].sort((a, b) => a - b), single: w.length === 1, latin };
+    });
+    return { html: out, fonts, chars };
+  }
+
+  /** 구글 css2 주소 (목록 이름만) */
+  function css2Url(font) {
+    const name = knownFont(font.name);
+    if (!name) return null;
+    return `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, "+")}:wght@${font.weights.join(";")}&display=swap`;
+  }
+
+  // 한글 · 한글 문장 부호만 남김
+  const KEEP = [[0x1100, 0x11ff], [0x3000, 0x303f], [0x3130, 0x318f], [0xa960, 0xa97f], [0xac00, 0xd7af], [0xd7b0, 0xd7ff]];
+  const parseRange = (s) => String(s).split(",").map((x) => x.trim().replace(/^U\+/i, "")).filter(Boolean).map((x) => { const [a, b] = x.split("-").map((hx) => parseInt(hx, 16)); return [a, Number.isFinite(b) ? b : a]; }).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b));
+  const cutKo = (ranges) => {
+    const out = [];
+    for (const [a, b] of ranges) for (const [k0, k1] of KEEP) { const lo = Math.max(a, k0), hi = Math.min(b, k1); if (lo <= hi) out.push([lo, hi]); }
+    return out;
+  };
+  const hex = (n) => n.toString(16);
+  /** css2 글 → [{ weight, url, ranges(한글만), full(조각 범위 그대로) }] · 구글 파일 주소만 */
+  function parseCss2(text) {
+    const out = [];
+    for (const block of String(text).match(/@font-face\s*{[^}]*}/g) || []) {
+      const url = /src:\s*url\((["']?)(https:\/\/fonts\.gstatic\.com\/[^)"']+)\1\)/.exec(block)?.[2];
+      if (!url) continue;
+      const weight = Number(/font-weight:\s*(\d+)/.exec(block)?.[1] || 400);
+      const ur = /unicode-range:\s*([^;}]+)/.exec(block)?.[1];
+      const full = ur ? parseRange(ur) : [[0, 0x10ffff]];
+      if (full.length) out.push({ weight, url, ranges: cutKo(full), full });
+    }
+    return out;
+  }
+
+  const b64 = (buf) => {
+    const u8 = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  const cssMemo = new Map(); // css2 주소 → Promise<조각들>
+  const fileMemo = new Map(); // 조각 주소 → Promise<data: 주소>
+  const MAX_SLICES = 60;
+  // 바깥 요청은 마리나라 확장 fetch로(발췌 글꼴 받기와 같은 길) · 쿠키 · 보낸 곳 주소 안 붙임
+  const getUrl = (u, o) => marinara.fetch(u, o);
+
+  /** 계획 → @font-face 글(data: 주소 · 한글 범위만, latin이면 조각 범위 그대로) · 실패한 글꼴은 빠짐(소품은 기본 글꼴) */
+  async function propFontCss(plan, get = getUrl) {
+    if (!plan?.fonts?.length || !plan.chars) return "";
+    const cps = [...plan.chars].map((c) => c.codePointAt(0));
+    const rules = [];
+    await Promise.all(plan.fonts.map(async (font) => {
+      const url = css2Url(font);
+      if (!url) return;
+      try {
+        if (!cssMemo.has(url)) {
+          const job = get(url, { credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => { if (!r.ok) throw new Error(`css2 ${r.status}`); return r.text(); }).then(parseCss2);
+          cssMemo.set(url, job);
+          job.catch(() => cssMemo.delete(url));
+        }
+        const pick = (b) => (font.latin ? b.full : b.ranges);
+        const has = (rs, cp) => rs.some(([lo, hi]) => cp >= lo && cp <= hi);
+        const all = await cssMemo.get(url);
+        // 한글 글자가 든 조각은 다 · 영어 · 숫자 · 부호는 남은 글자를 가장 많이 덮는 조각부터(구글 한글 조각마다 부호가 몇 개씩 흩어져 있어 다 받으면 커짐)
+        const blocks = all.filter((b) => cps.some((cp) => has(b.ranges, cp)));
+        // 굵기마다 따로(굵은 글의 영어는 굵은 조각에서)
+        if (font.latin) for (const w of new Set(all.map((b) => b.weight))) {
+          let left = cps.filter((cp) => !blocks.some((b) => b.weight === w && has(b.full, cp)));
+          while (left.length && blocks.length < MAX_SLICES) {
+            let best = null, n = 0;
+            for (const b of all) {
+              if (b.weight !== w || blocks.includes(b)) continue;
+              const k = left.filter((cp) => has(b.full, cp)).length;
+              if (k > n) { best = b; n = k; }
+            }
+            if (!best) break;
+            blocks.push(best);
+            left = left.filter((cp) => !has(best.full, cp));
+          }
+        }
+        blocks.splice(MAX_SLICES);
+        await Promise.all(blocks.map(async (b) => {
+          if (!fileMemo.has(b.url)) {
+            const job = get(b.url, { credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => { if (!r.ok) throw new Error(`글꼴 ${r.status}`); return r.arrayBuffer(); }).then((buf) => `data:font/woff2;base64,${b64(buf)}`);
+            fileMemo.set(b.url, job);
+            job.catch(() => fileMemo.delete(b.url));
+          }
+          const data = await fileMemo.get(b.url);
+          // 굵기가 하나뿐인 글꼴은 100~900 전부로 둠(가짜 굵게 막기)
+          const weight = font.single ? "100 900" : String(b.weight);
+          const range = pick(b).map(([lo, hi]) => (lo === hi ? `U+${hex(lo)}` : `U+${hex(lo)}-${hex(hi)}`)).join(",");
+          const adj = SIZE_ADJUST[font.name] ? `size-adjust:${SIZE_ADJUST[font.name]}%;` : "";
+          rules.push(`@font-face{font-family:"${font.name}";font-weight:${weight};font-style:normal;font-display:block;${adj}src:url(${data}) format("woff2");unicode-range:${range}}`);
+        }));
+      } catch (err) {
+        marinara.log.warn("소품 글꼴을 못 받음", font.name, err?.message || err);
+      }
+    }));
+    return rules.sort().join("\n");
+  }
+
+  const ready = new Map(); // 소품 HTML → Promise<{ html, css }>
+  /** 소품 HTML → { html(짝 글꼴 끼움), css(넣을 @font-face) } · 같은 소품은 한 번만 · 오래 걸리면 글꼴 없이 */
+  function prepareProp(html, { timeoutMs = 6000 } = {}) {
+    const key = String(html ?? "");
+    if (!ready.has(key)) {
+      const plan = propFontPlan(key);
+      const job = !plan.fonts.length
+        ? Promise.resolve({ html: plan.html, css: "" })
+        : Promise.race([
+            propFontCss(plan).then((css) => ({ html: plan.html, css })),
+            new Promise((res) => setTimeout(() => res({ html: plan.html, css: "", late: true }), timeoutMs)),
+          ]);
+      ready.set(key, job);
+      job.then((r) => { if (r.late) ready.delete(key); });
+      while (ready.size > 200) ready.delete(ready.keys().next().value);
+    }
+    return ready.get(key);
+  }
+  return { prepareProp };
+})();
+
+/** 소품 글 칸 기본값: 소품의 제목(<title> · 첫 제목 칸 · 굵은 글) · 없으면 비움 */
+function propTitle(html) {
+  try {
+    const d = new DOMParser().parseFromString(String(html || ""), "text/html");
+    const el = d.querySelector("title, h1, h2, h3, h4, header, strong, b");
+    const t = (el?.textContent || "").replace(/\s+/g, " ").trim();
+    return t.length > 30 ? t.slice(0, 29) + "…" : t;
+  } catch {
+    return "";
+  }
+}
+/** 바깥 주소 그림 · 배경은 미리 뺌(빈칸) — 뜨는 도구가 바깥에 요청하지 않게 */
+function propLocal(html) {
+  const d = new DOMParser().parseFromString(String(html || ""), "text/html");
+  const ok = (u) => /^(data|blob):/i.test(String(u || "").trim());
+  d.querySelectorAll("img, source, image, video, audio, iframe, link, script").forEach((el) => {
+    // 막힌 바깥 그림은 자리도 안 남김(빈 상자처럼 보여서) · src는 빈 그림(지우면 뜨는 도구가 그림 load를 끝없이 기다림)
+    for (const a of ["src", "href", "xlink:href", "poster"]) if (el.hasAttribute(a) && !ok(el.getAttribute(a))) { if (a === "src" && el.tagName === "IMG") { el.setAttribute(a, BLANK); el.setAttribute("style", (el.getAttribute("style") || "") + ";display:none"); } else el.removeAttribute(a); }
+    if (el.hasAttribute("srcset")) el.removeAttribute("srcset");
+    if (el.tagName === "IMG" && !el.hasAttribute("src")) el.setAttribute("src", BLANK);
+  });
+  d.querySelectorAll("[style]").forEach((el) => el.setAttribute("style", el.getAttribute("style").replace(/url\(\s*(['"]?)(?!data:|blob:)[^)]*\1\s*\)/gi, "none")));
+  d.querySelectorAll("style").forEach((el) => { el.textContent = el.textContent.replace(/url\(\s*(['"]?)(?!data:|blob:)[^)]*\1\s*\)/gi, "none").replace(/@import[^;]*;/gi, ""); });
+  return d.body.innerHTML;
+}
+/** 소품 HTML → 그림 주소(data:image/png) · 스크립트 끈 같은 주소 격리 칸에서 그림 · 12초 넘으면 실패(글꼴 받기 5초 포함) */
+function rasterProp(html, opts = {}) {
+  const f = document.createElement("iframe");
+  const job = prepareProp(html, { timeoutMs: 5000 }).catch(() => ({ html, css: "" })).then((p) => rasterPropNow(propLocal(p.html), f, p.css, opts));
+  return Promise.race([job, new Promise((_, no) => setTimeout(() => { f.remove(); no(new Error("소품 뜨기 12초 넘음")); }, 12000))]);
+}
+async function rasterPropNow(html, f, fontCss = "", opts = {}) {
+  f.setAttribute("sandbox", "allow-same-origin");
+  f.setAttribute("aria-hidden", "true");
+  f.style.cssText = `position:fixed;left:-10000px;top:0;width:${PROP_W}px;height:200px;border:0;visibility:hidden`;
+  f.srcdoc = propDoc(String(html || ""), fontCss);
+  document.body.append(f);
+  try {
+    await new Promise((res) => { f.addEventListener("load", res, { once: true }); setTimeout(res, 3000); });
+    const doc = f.contentDocument;
+    if (!doc?.documentElement) throw new Error("소품 칸을 못 열었어요");
+    await doc.fonts?.ready?.catch?.(() => {});
+    // 칸 높이를 1px로 줄인 채 재야 실제 소품 높이(칸 높이만큼 빈 아래쪽이 안 생김)
+    // 움직임을 끝 상태로 멈추고 · 문서 맨 위부터 · 그림자 · 바깥 여백까지
+    f.style.height = "1px";
+    const H = Math.min(PROP_MAX_HEIGHT, Math.max(20, await propHeight(doc)));
+    f.style.height = H + "px";
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    settleAnimations(doc); // 칸 높이를 바꾸며 새로 생긴 트랜지션까지
+    // 그리는 도구의 복사본에서는 body가 맨 바깥이 아니라서 overflow:hidden이 그대로 먹어 아래(바깥 여백만큼 · 그림자)가 잘림 → 뜨기 칸에서만 풂
+    doc.head.append(Object.assign(doc.createElement("style"), { textContent: "html,body{overflow:visible!important}" }));
+    // 글꼴은 직접 넣음(fontEmbedCSS = 소품 한글 글꼴 data:): 그리는 도구가 스스로 찾게 하면 발췌 창 글꼴(CDN)까지 받으려다 멈춤
+    // SVG로 받아 움직임을 지우고(그림 속에서 처음 프레임으로 돌아가 빈 말풍선이 되던 것) 직접 PNG로
+    // 아이폰 회색 덩어리: 웹킷은 1배 SVG를 캔버스에서 늘려 그릴 때 그림자 층을 옆으로 밀어 각진 회색 네모를 남김
+    //  → SVG 안에서 zoom으로 처음부터 2배로 그리고 캔버스에는 늘리지 않고 옮김
+    const K = 2;
+    const svg = await H2I.toSvg(doc.documentElement, { width: PROP_W * K, height: H * K, style: { zoom: String(K) }, cacheBust: false, skipFonts: true, fontEmbedCSS: String(fontCss || "") });
+    if (opts.svg) return { svg: stillSvg(svg), raw: svg, H }; // 시험용
+    return await svgPng(stillSvg(svg), PROP_W * K, H * K);
+  } finally {
+    f.remove();
+  }
+}
+/** SVG(data:) → PNG(data:) · 배경 투명 · SVG 크기 그대로 옮김(이미 2배 · 늘리면 웹킷이 그림자를 밀어 그림) */
+async function svgPng(url, w, hgt) {
+  const img = new Image();
+  img.src = url;
+  await img.decode().catch(() => (img.complete ? null : new Promise((res, no) => { img.onload = res; img.onerror = () => no(new Error("소품 그림을 못 읽었어요")); })));
+  await new Promise((r) => setTimeout(r, 30)); // 웹킷: 디코드 직후 첫 그리기가 비는 일
+  const c = document.createElement("canvas");
+  c.width = Math.round(w);
+  c.height = Math.round(hgt);
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0, w, hgt);
+  return c.toDataURL("image/png");
+}
+/** 문단 배열의 소품 자리(paras.props)에 소품 그림 칸을 끼운 새 배열 · 빈 소품(안 닫힌 덩어리 등)은 뺌 */
+function placeProps(paras) {
+  const props = paras?.props || [];
+  if (!props.length) return [...paras];
+  const out = [];
+  const figsAt = (i) => props.forEach((pr, n) => {
+    if (!pr?.html || (i < 0 ? pr.at < paras.length : pr.at !== i)) return;
+    // 글 칸은 비움 · 제목은 안내 글
+    const fig = makeFig({ kind: "prop", src: BLANK, caption: "", suggest: propTitle(pr.html), key: "prop:" + n });
+    drawProp(fig, pr.html);
+    out.push(fig);
+  });
+  paras.forEach((p, i) => { figsAt(i); out.push(p); });
+  figsAt(-1);
+  return out;
+}
+/** 소품 그림 칸에 HTML을 뜸 · 원래 HTML은 칸에 적어 둠(이름 바꾸기 · 되돌리기용) · 늦게 끝난 지난 뜨기는 버림 */
+function drawProp(fig, html) {
+  const img = fig.querySelector(".mxfig-img");
+  const gen = String((Number(fig.dataset.propGen) || 0) + 1);
+  fig.dataset.propGen = gen;
+  fig.dataset.propHtml = html;
+  fig.dataset.loading = "1";
+  rasterProp(html).then((url) => {
+    if (fig.dataset.propGen !== gen) return;
+    if (img) img.src = url;
+    delete fig.dataset.loading;
+  }).catch((err) => {
+    if (fig.dataset.propGen !== gen) return;
+    marinara.log.warn("소품 뜨기 실패", err);
+    fig.dataset.loading = "fail";
+    fig.hidden = true;
+  });
+}
+/** 글을 통째로 다시 넣으면(되돌리기 · 원문으로 되돌리기 · 쪽 사본 글 옮기기) 뜨는 중이던 소품 칸은 빈 그림으로 남음 → 다시 뜸 */
+function redrawProps(root) {
+  for (const fig of root?.querySelectorAll?.('figure.mxfig[data-kind="prop"]') || []) {
+    if (!fig.dataset.propHtml || fig.dataset.loading !== "1") continue;
+    fig.querySelector(".mxfig-img")?.addEventListener("load", () => figLoaded(fig));
+    drawProp(fig, fig.dataset.propHtml);
+  }
+}
+/**
+ * 이름 바꾸기 · 조사 맞춤을 소품 글에도(이름이 소품 안에만 있을 때)
+ *  replaceText = 본문과 같은 글 마디 바꾸기(replaceInText) · 소품 HTML의 글 마디에만(style · script 글은 그대로)
+ *  발췌 복사본의 그림 칸에만 · 채팅 원문은 그대로 · 바뀐 소품은 다시 뜸 · 제목 안내 글(data-suggest)도
+ */
+function renamePropHtml(html, replaceText) {
+  const t = document.createElement("template");
+  t.innerHTML = String(html || "");
+  const code = [...t.content.querySelectorAll("style, script, textarea, title")].map((el) => [el, el.textContent]);
+  for (const [el] of code) el.textContent = "";
+  const count = replaceText(t.content) || 0;
+  for (const [el, text] of code) el.textContent = text;
+  return { count, html: count ? t.innerHTML : String(html || "") };
+}
+function renameFigs(root, rules, josa) {
+  let total = 0;
+  const figs = root?.querySelectorAll ? [...root.querySelectorAll("figure.mxfig")] : [];
+  for (const fig of figs) {
+    if (fig.dataset.suggest) {
+      const box = document.createElement("div");
+      box.textContent = fig.dataset.suggest;
+      if (replaceInText(box, rules, josa)) fig.dataset.suggest = box.textContent;
+    }
+    if (fig.dataset.kind !== "prop" || !fig.dataset.propHtml) continue;
+    const out = renamePropHtml(fig.dataset.propHtml, (node) => replaceInText(node, rules, josa));
+    if (!out.count) continue;
+    total += out.count;
+    drawProp(fig, out.html);
+  }
+  return total;
+}
 async function useStoredTranslations(secs) {
   const owner = UI;
   const want = secs.filter((s) => s.dataset.tr !== "dom");
@@ -1823,9 +2387,10 @@ async function useStoredTranslations(secs) {
     if (!s.isConnected || !body || body.textContent !== before.get(s)) continue;
     const t = storedTranslation(rows.get(s.dataset.mid));
     if (!t) continue;
-    const paras = textToParas(t);
+    const paras = placeProps(textToParas(t)); // 0.13.0 소품 자리에 그림 칸
     if (!paras.length) continue;
-    body.replaceChildren(...paras);
+    // 0.13.0 메시지 끝 삽화 칸은 남김(번역문으로 바꿀 때 같이 지워지던 것)
+    body.replaceChildren(...paras, ...body.querySelectorAll(':scope > figure.mxfig[data-kind="ill"]'));
     markDialogue(body);
     s.dataset.tr = "saved";
     owner.originals.set(s.dataset.mid, s.innerHTML);
@@ -1856,7 +2421,11 @@ function fixJosa(word, j) {
     default: return j;
   }
 }
+// 0.13.0 이름 바꾸기 · 조사 맞춤을 소품 글에도: 본문 글 마디 + 소품 HTML 글 마디(바뀐 소품은 다시 뜸) · 「찾지 못했어요」도 둘을 합쳐 셈
 function replaceIn(root, rules, josa) {
+  return replaceInText(root, rules, josa) + renameFigs(root, rules, josa);
+}
+function replaceInText(root, rules, josa) {
   const active = rules.filter((r) => r.from);
   if (!active.length) return 0;
   const map = Object.fromEntries(active.map((r) => [r.from, r.to ?? ""]));
@@ -1972,6 +2541,7 @@ function undo() {
   UI.redo.push(UI.doc.innerHTML);
   UI.pageEdits = false;
   UI.doc.innerHTML = UI.hist.pop();
+  redrawProps(UI.doc);
   UI.savedRange = null;
   markEmpty();
   UI.pagesDirty = true;
@@ -1983,6 +2553,7 @@ function redo() {
   UI.hist.push(UI.doc.innerHTML);
   UI.pageEdits = false;
   UI.doc.innerHTML = UI.redo.pop();
+  redrawProps(UI.doc);
   UI.savedRange = null;
   markEmpty();
   UI.pagesDirty = true;
@@ -2847,7 +3418,7 @@ async function renderTab() {
         snap();
         for (const s of [...UI.doc.querySelectorAll("section.mxs")]) {
           const html = UI.originals.get(s.dataset.mid);
-          if (html != null) s.innerHTML = html;
+          if (html != null) { s.innerHTML = html; redrawProps(s); }
         }
         renderTab();
       }))));
@@ -3318,6 +3889,7 @@ function syncPageEdits() {
     }
     section.querySelector(".mx-body").replaceChildren(...merged);
   }
+  redrawProps(owner.doc);
   owner.pagesDirty = true;
   owner.dirty = true;
 }
