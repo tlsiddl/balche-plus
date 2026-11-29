@@ -394,13 +394,13 @@
 .mx-foot .mx-sep { opacity: 0.6; }
 
 /* 템플릿 고르기 */
-.mxc-tplgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+.mxc-tplgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
 .mxc-tpl { all: unset; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; }
 .mxc-tplbox {
   display: block;
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 6px;
   border: 2px solid transparent;
@@ -408,7 +408,7 @@
 .mxc-tpl.on .mxc-tplbox { border-color: var(--mxc-acc); }
 .mxc-tpl:focus-visible .mxc-tplbox { outline: 2px solid var(--mxc-acc); outline-offset: 2px; }
 .mxc-tplbox > .mx-card { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
-.mxc-tplname { font-size: 11.5px; color: var(--mxc-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mxc-tplname { font-size: 10.5px; color: var(--mxc-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mxc-tpl.on .mxc-tplname { color: var(--mxc-fg); font-weight: 600; }
 
 /* ───────── 0.3.0: 종이 질감 ───────── */
@@ -726,3 +726,108 @@
 .mx-card.tpl-mag .mxh .mxn { font-size: 1.9em; letter-spacing: -0.01em; }
 .mx-card.tpl-mag .mxq { font-weight: 700; }
 .mx-card.tpl-receipt .mxq { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+
+/* plus: 이 칸의 이름 칸 규칙은 그림 칸 글 칸(.mxh.mxfig-cap)에는 걸지 않음(:where로 원본과 같은 세기) */
+/* ───────── 1.0 템플릿 공통 ───────── */
+.mx-card.q-center { text-align: center; }
+.mx-card.q-center .mx-title { text-align: center; }
+.mx-card.q-center .mxh:where(:not(.mxfig-cap)) { justify-content: center; }
+.mx-card.q-head .mxh:where(:not(.mxfig-cap)) { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; margin: 0 0 0.65em !important; height: auto !important; }
+.mx-card.q-head :where(:not(.mxfig-cap)) > .mxn { font-weight: 800; font-size: 1.2em; }
+/* 맺음말: 캐릭터 이름은 왼쪽, 나머지는 오른쪽에 차례로 */
+.mx-card.foot-row .mx-foot { display: flex; justify-content: flex-end; align-items: baseline; flex-wrap: wrap; text-align: left !important; }
+.mx-card.foot-row .mx-foot .mx-char { margin-right: auto; padding-right: 1em; }
+.mx-card.foot-row .mx-foot .mx-sep { padding: 0 0.45em; }
+.mx-card.foot-row .mx-foot .mx-char + .mx-sep { display: none; }
+/* 이름·사진·제목 순서를 템플릿이 정하는 카드: 첫 메시지의 이름·사진을 꺼내 위아래로 배치 */
+.mx-card.tpl-flex .mx-inner { display: flex; flex-direction: column; }
+.mx-card.tpl-flex .mx-doc, .mx-card.tpl-flex .mx-doc > .mxs:first-of-type { display: contents; }
+.mx-card.tpl-flex:not(.noname) .mx-doc > .mxs:first-of-type > .mxh { display: contents; }
+:where(.mx-card.tpl-flex) :where(.mx-inner > :not(.mxt), .mx-doc > *, .mx-doc > .mxs:first-of-type > *, .mx-doc > .mxs:first-of-type > .mxh > *) { position: relative; z-index: 1; order: 2; }
+:where(.mx-card.tpl-flex) :where(.mx-foot) { order: 9; }
+.mx-card.tpl-flex .mxa { border-radius: 50%; object-fit: cover; flex: none; }
+
+/* 소설 · 에세이 */
+.mx-card.tpl-novel .mx-title { text-align: left; font-family: system-ui, sans-serif; font-weight: 400; font-size: 0.56em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--nv-label); margin: 0 0 1.1em; }
+.mx-card.tpl-novel:not(.noname) .mxh:where(:not(.mxfig-cap)) { display: block; }
+.mx-card.tpl-novel .mxh:where(:not(.mxfig-cap)) { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; margin: 0 0 1.5em !important; height: auto !important; }
+.mx-card.tpl-novel .mxh:where(:not(.mxfig-cap)) .mxa { display: inline-block; vertical-align: -0.35em; margin-right: 0.5em; }
+.mx-card.tpl-novel :where(:not(.mxfig-cap)) > .mxn { display: inline; font-size: 1.75em; font-weight: 400; line-height: 1.2; }
+.mx-card.tpl-novel .mxh:where(:not(.mxfig-cap))::after { content: ""; display: block; width: 1.6em; border-top: 1px solid var(--nv-rule); margin-top: 0.75em; }
+.mx-card.tpl-novel .mx-doc p { margin-bottom: max(var(--mx-pg), 1.15em); }
+.mx-card.tpl-novel .mx-doc strong { color: var(--nv-strong, inherit); }
+.mx-card.tpl-novel .mx-foot { border-top: 1px solid var(--nv-line); padding-top: 0.9em; margin-top: 2.2em; font-family: system-ui, sans-serif; font-size: 0.62em; letter-spacing: 0.08em; opacity: 1; color: var(--nv-label); }
+
+/* 책 페이지: 굵은 머리글 + 물결 장식선 + 첫 글자 크게 */
+.mx-card.tpl-book .mx-title { text-align: left; font-size: 0.62em; font-weight: 400; letter-spacing: 0.28em; color: var(--bk-label); margin: 0 0 0.9em; }
+.mx-card.tpl-book .mxh:where(:not(.mxfig-cap)) { align-items: center; gap: 0.6em; border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; margin: 0 0 1.2em !important; height: auto !important; }
+.mx-card.tpl-book :where(:not(.mxfig-cap)) > .mxn { font-size: 1.5em; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+.mx-card.tpl-book .mxh:where(:not(.mxfig-cap))::after { content: ""; flex: 1; min-width: 2em; align-self: center; height: 0; border-top: 1px solid var(--bk-wave); position: relative; top: 0.55em; }
+.mx-card.tpl-book .mx-doc p { text-align: justify; }
+.mx-dropcap { float: left; font-family: var(--mx-nfont); font-weight: 700; font-size: calc(var(--mx-lh) * 1.75em); line-height: calc(2 / 1.75); margin: 0 0.08em 0 0; padding: 0; color: var(--bk-cap, inherit); }
+
+/* 흑백 세로띠: 제목이 검은 띠 안에 세로로 */
+.mx-card.tpl.tpl-vband .mx-title { position: absolute; left: 0; top: 0; bottom: 0; width: var(--vb); margin: 0; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; color: #ffffff; font-family: system-ui, sans-serif; font-weight: 400; font-size: 0.56em; letter-spacing: 0.35em; line-height: 1; white-space: nowrap; overflow: hidden; }
+.mx-card.tpl-vband .mxh:where(:not(.mxfig-cap)) { border: 0 !important; box-shadow: none !important; background: none !important; border-bottom: 2px solid #111111 !important; padding: 0 0 0.35em !important; margin: 0 0 1em !important; height: auto !important; }
+.mx-card.tpl-vband :where(:not(.mxfig-cap)) > .mxn { font-size: 1.6em; font-weight: 800; line-height: 1.1; }
+.mx-card.tpl-vband .mx-foot { font-size: 0.6em; opacity: 0.6; margin-top: 1.6em; }
+
+/* 초록 인용 */
+.mx-card.tpl-green .mx-title { text-align: left; font-size: 0.8em; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 0.8em; }
+.mx-card.tpl-green.q-center .mx-title { text-align: center; }
+.mx-card.tpl-green :where(:not(.mxfig-cap)) > .mxn { font-size: 1.45em; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.mx-card.g-bold .mx-doc > .mxs:first-of-type :where(:not(.mxfig-cap)) > .mxn::before { content: ""; display: inline-block; width: 1.2em; height: 1.03em; margin-right: 0.35em; vertical-align: -0.08em; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 62'%3E%3Cg transform='rotate(180 36 31)'%3E%3Cpath d='M0 0H32V36L16 62H6L15 30H0Z'/%3E%3Cpath transform='translate(40 0)' d='M0 0H32V36L16 62H6L15 30H0Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat left top / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 62'%3E%3Cg transform='rotate(180 36 31)'%3E%3Cpath d='M0 0H32V36L16 62H6L15 30H0Z'/%3E%3Cpath transform='translate(40 0)' d='M0 0H32V36L16 62H6L15 30H0Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat left top / contain; }
+/* 초록 · 마름모 장식선: 이름 아래 ㅡ◆ㅡ */
+
+/* 보라 그라데이션 */
+.mx-card.tpl-grad .mx-title { text-align: center; font-weight: 600; font-size: 0.6em; letter-spacing: 0.24em; line-height: 1.5; opacity: 0.85; border-bottom: 1px dotted rgba(255, 255, 255, 0.45); padding: 0 var(--gx) 1.2em; margin: 0 calc(-1 * var(--gx)) 3em; }
+.mx-card.tpl-grad .mx-title[hidden] ~ .mx-doc::before { content: ""; display: block; border-top: 1px dotted rgba(255, 255, 255, 0.45); margin: 0.6em calc(-1 * var(--gx)) 2em; }
+.mx-card.tpl-grad .mxh:where(:not(.mxfig-cap)) { justify-content: center; border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; margin: 0 0 1em !important; height: auto !important; }
+.mx-card.tpl-grad :where(:not(.mxfig-cap)) > .mxn { font-size: 1.5em; font-weight: 700; }
+.mx-card.tpl-grad .mx-doc { font-size: 0.86em; }
+.mx-card.tpl-grad .mx-foot { border-top: 1px dotted rgba(255, 255, 255, 0.45); padding-top: 0.8em; margin-top: 2.6em; font-size: 0.6em; opacity: 0.85; }
+
+/* 파란 패널: 왼쪽 파란 판에 제목과 이름 */
+.mx-card.tpl.tpl-panel .mx-inner { min-height: 14em !important; }
+.mx-card.tpl.tpl-panel .mx-doc { position: static; }
+.mx-card.tpl.tpl-panel .mx-title { position: absolute; left: var(--pp); top: var(--pp); width: calc(var(--pw) - 2 * var(--pp)); margin: 0; text-align: left; color: #ffffff; font-size: 1.45em; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.mx-card.tpl-panel .mx-doc > .mxs:first-of-type > .mxh { position: absolute; left: var(--pp); bottom: var(--pp); width: calc(var(--pw) - 2 * var(--pp)); z-index: 2; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; height: auto !important; color: #ffffff; }
+.mx-card.tpl-panel .mx-doc > .mxs:first-of-type > .mxh .mxn { color: #ffffff; font-weight: 700; }
+.mx-card.tpl-panel .mx-doc p:where(:not([hidden])) + p { border-top: 1px dashed var(--sep); padding-top: 0.6em; }
+.mx-card.tpl-panel .mx-foot { font-size: 0.6em; opacity: 0.6; margin-top: 1.8em; }
+
+/* 보라 머리띠 (후기 카드): 이름·제목은 띠 가운데, 프사는 띠에 걸쳐 왼쪽 */
+.mx-card.tpl-band :where(:not(.mxfig-cap)) > .mxn, .mx-card.tpl-band .mx-title { background: var(--band); color: #ffffff; text-align: center; margin: 0 calc(-1 * var(--ps)); padding-left: var(--ps); padding-right: var(--ps); }
+.mx-card.tpl-band :where(:not(.mxfig-cap)) > .mxn { order: 0; font-size: 1.35em; font-weight: 700; letter-spacing: 0.03em; padding-top: 0.75em; padding-bottom: 0.15em; }
+.mx-card.tpl-band .mx-title { order: 1; font-size: 0.58em; font-weight: 400; letter-spacing: 0.22em; line-height: 1.4; padding-bottom: 2em; color: rgba(255, 255, 255, 0.85); }
+.mx-card.tpl-band .mx-title[hidden] ~ .mx-doc :where(:not(.mxfig-cap)) > .mxn { padding-bottom: 1.1em; }
+.mx-card.tpl-band .mxa { order: 1; align-self: flex-start; width: 4.4em; height: 4.4em; border: 2px solid var(--ring); margin: -2.4em 0 0.9em; z-index: 2; }
+
+/* 다크 노란 따옴표: 프사 → 이름 → 제목 → 본문 */
+.mx-card.tpl-testi .mxa { order: 0; align-self: center; width: 5.2em; height: 5.2em; border: 4px solid var(--acc); margin-bottom: 0.55em; }
+.mx-card.tpl-testi :where(:not(.mxfig-cap)) > .mxn { order: 1; font-weight: 700; font-size: 1.05em; letter-spacing: 0.04em; margin-bottom: 0.35em; }
+.mx-card.tpl-testi .mx-title { font-weight: 800; font-size: 1.5em; letter-spacing: 0.05em; margin: 0 0 0.6em; }
+/* 머스터드: 제목 → 프사 → 이름 → 본문(모서리 꺾쇠로 감쌈) */
+.mx-card.tpl-testi2 .mx-title { order: 0; font-weight: 800; font-size: 1.5em; letter-spacing: 0.05em; margin: 0 0 0.6em; }
+.mx-card.tpl-testi2 .mxa { order: 1; align-self: center; width: 5.6em; height: 5.6em; border: 4px solid var(--acc); margin: 0.1em 0 0.45em; }
+.mx-card.tpl-testi2 :where(:not(.mxfig-cap)) > .mxn { order: 1; font-weight: 800; font-size: 1.05em; letter-spacing: 0.04em; margin-bottom: 1em; }
+.mx-card.tpl-testi2 .mx-body { position: relative; padding: 0.9em 1.2em; }
+.mx-card.tpl-testi2 .mx-body::before, .mx-card.tpl-testi2 .mx-body::after { content: ""; position: absolute; width: 1.8em; height: 1.8em; pointer-events: none; }
+.mx-card.tpl-testi2 .mx-body::before { left: 0; top: 0; border-left: 1px solid var(--acc2); border-top: 1px solid var(--acc2); }
+.mx-card.tpl-testi2 .mx-body::after { right: 0; bottom: 0; border-right: 1px solid var(--acc2); border-bottom: 1px solid var(--acc2); }
+.mx-card.tpl-testi .mx-foot, .mx-card.tpl-testi2 .mx-foot { text-align: center !important; }
+
+/* 직물 발췌: 제목(작은 밑줄) → 이름(크게) → 흰 상자 → 형광펜 맺음말 */
+.mx-card.tpl-fabric .mx-title { order: 0; align-self: center; font-size: 0.8em; font-weight: 400; letter-spacing: 0.06em; color: #e9e6dc; border-bottom: 1px solid rgba(233, 230, 220, 0.7); padding-bottom: 0.2em; margin: 0 0 0.6em; }
+.mx-card.tpl-fabric .mx-doc > .mxs:first-of-type :where(:not(.mxfig-cap)) > .mxn { order: 1; align-self: center; text-align: center; font-size: 1.65em; font-weight: 400; margin-bottom: 0.9em; }
+.mx-card.tpl-fabric .mxa { display: none; }
+.mx-card.tpl-fabric .mx-body { background: #ffffff; padding: 1.4em 1.3em 1.1em; }
+.mx-card.tpl-fabric .mx-doc strong { font-size: 1.12em; border-bottom: 1px solid currentColor; }
+.mx-card.tpl-fabric .mx-foot { margin-top: 0.9em; font-size: 0.68em; color: #e9e6dc; opacity: 1; }
+.mx-card.tpl-fabric .mx-foot > span:not(.mx-sep) { background: linear-gradient(transparent 58%, rgba(255, 255, 255, 0.2) 58%); padding: 0 0.2em; }
+.mx-card.tpl-testi :where(:not(.mxfig-cap)) > .mxn, .mx-card.tpl-testi2 :where(:not(.mxfig-cap)) > .mxn { align-self: center; text-align: center; }
+.mx-card.tpl-ring .mx-title { margin-bottom: 0.35em; }
+.mx-card.tpl-ring .mxh:where(:not(.mxfig-cap)) { margin-bottom: 0.5em !important; }
+.mx-card.g-orn .mxh:where(:not(.mxfig-cap)) { margin-bottom: 0.3em !important; }
+.mx-card.g-orn .mx-doc > .mxs:first-of-type > .mx-body::before { content: ""; display: block; height: 0.7em; margin: 0 0 0.9em; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0L12 6L6 12L0 6Z'/%3E%3C/svg%3E") center / 0.7em 0.7em no-repeat, linear-gradient(#000, #000) left center / calc(50% - 0.75em) 1.5px no-repeat, linear-gradient(#000, #000) right center / calc(50% - 0.75em) 1.5px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0L12 6L6 12L0 6Z'/%3E%3C/svg%3E") center / 0.7em 0.7em no-repeat, linear-gradient(#000, #000) left center / calc(50% - 0.75em) 1.5px no-repeat, linear-gradient(#000, #000) right center / calc(50% - 0.75em) 1.5px no-repeat; }
+.mx-card.tpl-book .mx-doc p:has(.mx-dropcap) { display: flow-root; }

@@ -412,7 +412,7 @@ function themed(tpl, th) {
 }
 // 0.11.0 그림 장식 배경 11가지를 뺌(사용자 11-28) → 고른 채였으면 비슷한 남은 배경으로 · [새 배경, 옛 이름]
 const TPL_GONE = {"sakura-letter":["pink-label","벚꽃 편지"],"sakura-hill":["pink-label","벚꽃 동산"],"pink-tree":["pink-grid","분홍 벚꽃 모눈"],"nap-cat":["simple-grid","모눈 고양이"],"bubble-cat":["cream-ruled","고양이 말풍선"],"gingham-berry":["berry","깅엄 딸기"],"cherry-gingham":["cherry-memo","체리 깅엄"],"autumn":["cream-ruled","단풍"],"tulip":["rose-double","튤립 카드"],"violet":["gingham-lilac","보라꽃"],"vintage-frame":["sparkle-frame","빈티지 액자"]};
-const TPL_RENAMED = { "wine-note": "navy-note", ...Object.fromEntries(Object.entries(TPL_GONE).map(([k, v]) => [k, v[0]])) };
+const TPL_RENAMED = { "wine-note": "navy-note", "g-box": "g-side", "g-angle": "g-corner", "g-underline": "g-orn", "g-bar": "g-bracket", ...Object.fromEntries(Object.entries(TPL_GONE).map(([k, v]) => [k, v[0]])) };
 const getTpl = (st) => (st.bgMode === "tpl" ? themed(TPL[st.tpl] || TPL[TPL_RENAMED[st.tpl]] || TPL["plain-cream"], st.tplTheme) : null);
 
 // ───────────────────────── 구분선 ─────────────────────────
@@ -933,13 +933,241 @@ function tplCtx(card) {
 }
 const fillCtx = (s, c) => String(s || "").replace(/\{(Y|M|D|MON)\}/g, (_, k) => c[k] ?? "");
 
+// ───────────────────────── 1.0: 소설 · 인용 프레임 · 카드 ─────────────────────────
+const svgData = (s) => `url('data:image/svg+xml,${encodeURIComponent(s)}')`;
+// 따옴표 그림 (글꼴과 상관없이 늘 같은 모양)
+//  kind: round(동글) · block(네모) / dir: close(” 머리가 위) · open(“ 머리가 아래)
+//  hx·hy = 두 '머리' 사이 가운데 → 이 점을 꼭지점에 맞춘다
+function quoteSvg(kind, dir, color) {
+  const blk = kind === "block";
+  // round: 동그란 머리에서 꼬리가 끊김 없이 흘러내리는 '9' 한 덩어리 / block: 네모 머리에서 비스듬한 꼬리가 이어짐
+  const W = blk ? 72 : 84, H = blk ? 62 : 68, off = blk ? 40 : 44;
+  const d = blk ? "M0 0H32V36L16 62H6L15 30H0Z" : "M38 20C38 42 27 58 5 66C17 57 23 48 24 37.6A18 18 0 1 1 38 20Z";
+  const one = (x) => `<path transform="translate(${x} 0)" d="${d}"/>`;
+  let hx = blk ? 36 : 42, hy = blk ? 15 : 20, body = one(0) + one(off);
+  if (dir === "open") { body = `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>`; hx = W - hx; hy = H - hy; }
+  return { W, H, hx, hy, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="${color}" style="display:block;width:100%;height:auto">${body}</svg>` };
+}
+// 꼭지점(corner: tl·tr·bl·br, 해당 모서리에서 ix·iy만큼 안쪽)에 머리가 오게 놓기. 크기·위치는 720 기준
+function quoteCorner(add, P, kind, dir, color, corner, ix, iy, w) {
+  const q = quoteSvg(kind, dir, color), s = w / q.W, h = q.H * s;
+  const hx = q.hx * s, hy = q.hy * s;
+  const x = corner[1] === "l" ? `left:${P(ix - hx)}` : `right:${P(ix - (w - hx))}`;
+  const y = corner[0] === "t" ? `top:${P(iy - hy)}` : `bottom:${P(iy - (h - hy))}`;
+  add(`position:absolute;${x};${y};width:${P(w)};line-height:0;z-index:2;pointer-events:none`, q.svg);
+  // 따옴표가 차지하는 칸 (선을 끊을 자리 계산용)
+  return { left: hx, right: w - hx, up: hy, down: h - hy };
+}
+// 가로선 한가운데에 따옴표 (뒤를 바탕색으로 덮어 선을 끊는다)
+function quoteMid(add, P, kind, dir, color, edge, iy, w, back) {
+  const q = quoteSvg(kind, dir, color), h = q.H * w / q.W;
+  add(`position:absolute;left:50%;${edge}:${P(iy - h / 2)};width:${P(w)};margin-left:${P(-w / 2 - 12)};padding:0 ${P(12)};background:${back};line-height:0;z-index:2;box-sizing:content-box`, q.svg);
+}
+const hLine = (add, P, edge, at, l, r, css) => add(`position:absolute;${edge}:${P(at)};left:${P(l)};right:${P(r)};height:0;border-top:${css}`);
+const vLine = (add, P, edge, at, t, b, css) => add(`position:absolute;${edge}:${P(at)};top:${P(t)};bottom:${P(b)};width:0;border-left:${css}`);
+
+const NOVEL = (id, name, paper, v, colors) => ({ id, name, outer: paper, paper, pad: [58, 58, 54], cls: "tpl-novel foot-row", vars: v, colors });
+const GREEN = "#1d5a3c", GBG = "#fbf4d6";
+const GC = { text: "#1d5a3c", nameColor: "#1d5a3c", dialogue: "#14482f", italic: "#4f7d63" };
+const green = (id, name, extra) => ({ id, name, outer: GBG, paper: GBG, pad: [58, 54, 58], colors: GC, ink: GREEN, ...extra, vars: { "--ink": GREEN, ...(extra.vars || {}) }, cls: ("tpl-green q-head " + (extra.cls || "")).trim() });
+
+// 장식 라벨: 테두리를 '픽셀 칸에 맞춘' 조각으로 만든다 (모서리·아치는 벡터, 곧은 선은 CSS 1px)
+// → 화면에서 줄여 봐도, 1배로 저장해도 선이 번지거나 계단지지 않게
+// 각진 모서리 틀: 곧은 변은 1px 선, 깎인 모서리만 벡터 대각선
+function octaHtml(P, C) {
+  const c = Math.max(8, Math.round(parseFloat(P(14))));
+  const corner = (tf, pos) => `<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}" viewBox="0 0 ${c} ${c}" style="position:absolute;${pos};width:${c}px;height:${c}px;display:block;overflow:visible${tf ? ";transform:" + tf : ""}"><path d="M0.5 ${c}L${c} 0.5" fill="none" stroke="${C}" stroke-width="1" stroke-linecap="round"/></svg>`;
+  return `<div style="position:absolute;left:${c}px;right:${c}px;top:0;height:1px;background:${C}"></div>` +
+    `<div style="position:absolute;left:${c}px;right:${c}px;bottom:0;height:1px;background:${C}"></div>` +
+    `<div style="position:absolute;top:${c}px;bottom:${c}px;left:0;width:1px;background:${C}"></div>` +
+    `<div style="position:absolute;top:${c}px;bottom:${c}px;right:0;width:1px;background:${C}"></div>` +
+    corner("", "left:0;top:0") + corner("scaleX(-1)", "right:0;top:0") + corner("scaleY(-1)", "left:0;bottom:0") + corner("scale(-1,-1)", "right:0;bottom:0");
+}
+function labelHtml(P, C) {
+  const bw = Math.max(12, Math.round(parseFloat(P(28))));   // 모서리 조각 크기(px, 정수)
+  const sc = bw / 24, R = 14 * sc, o = Math.round(6 * sc) + 0.5;  // 오목 반지름, 안쪽 선 위치(픽셀 가운데)
+  const dm = 12 * sc, ds = 1.8 * sc;
+  const corner = (tf, pos) => `<svg xmlns="http://www.w3.org/2000/svg" width="${bw}" height="${bw}" viewBox="0 0 ${bw} ${bw}" style="position:absolute;${pos};width:${bw}px;height:${bw}px;display:block;overflow:visible${tf ? ";transform:" + tf : ""}">` +
+    `<path d="M${R} 0H${bw}V${bw}H0V${R}A${R} ${R} 0 0 0 ${R} 0Z" fill="#fff"/>` +
+    `<path d="M${o} ${bw}V${o + R}A${R} ${R} 0 0 0 ${o + R} ${o}H${bw}" fill="none" stroke="${C}" stroke-width="1"/>` +
+    `<path d="M${dm} ${dm - ds}L${dm + ds} ${dm}L${dm} ${dm + ds}L${dm - ds} ${dm}Z" fill="${C}"/></svg>`;
+  const lineH = (y) => `linear-gradient(${C},${C}) 0 ${y}px / 100% 1px no-repeat`;
+  const lineV = (x) => `linear-gradient(${C},${C}) ${x}px 0 / 1px 100% no-repeat`;
+  // 변 가운데 뾰족한 아치 (위쪽 기준 px 좌표, 테두리 바깥선 = y 0). 안쪽 선은 변의 선과 같은 줄(o)에 맞춘다
+  const X = (x) => +((x - 40) * sc).toFixed(2), Y = (y) => (y === 20 ? o : +((y - 14) * sc).toFixed(2));
+  const vy = -Math.round(17 * sc), vh = -vy + Math.round(13 * sc), aw = +(80 * sc).toFixed(2);
+  const archBody = `<path d="M${X(0)} 0H${X(18)}C${X(27)} 0 ${X(31)} ${Y(11)} ${X(35)} ${Y(5)}Q${X(40)} ${Y(-2)} ${X(45)} ${Y(5)}C${X(49)} ${Y(11)} ${X(53)} 0 ${X(62)} 0H${X(80)}V${Y(26)}H${X(0)}Z" fill="#fff"/>` +
+    `<path d="M${X(0)} ${o}H${X(20)}C${X(28)} ${o} ${X(32)} ${Y(17)} ${X(36)} ${Y(12)}Q${X(40)} ${Y(7)} ${X(44)} ${Y(12)}C${X(48)} ${Y(17)} ${X(52)} ${o} ${X(60)} ${o}H${X(80)}" fill="none" stroke="${C}" stroke-width="1"/>` +
+    `<path d="M0 ${Y(11)}L${2.4 * sc} ${Y(14.5)}L0 ${Y(18)}L${-2.4 * sc} ${Y(14.5)}Z" fill="${C}"/>`;
+  // 아치를 변 한가운데에: 기준점(아치 가운데의 바깥선)을 각 변의 가운데에 두고 돌린다
+  const arch = (pos, rot) => `<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${vh}" viewBox="${-aw / 2} ${vy} ${aw} ${vh}" style="position:absolute;${pos};width:${aw}px;height:${vh}px;display:block;overflow:visible;transform-origin:${aw / 2}px ${-vy}px${rot ? ";transform:" + rot : ""}">${archBody}</svg>`;
+  return `<div style="position:absolute;inset:0;border-radius:${R}px;box-shadow:0 ${Math.round(6 * sc)}px ${Math.round(14 * sc)}px rgba(0,0,0,.35)"></div>` +
+    `<div style="position:absolute;inset:${bw}px;background:#fff"></div>` +
+    `<div style="position:absolute;left:${bw}px;right:${bw}px;top:0;height:${bw}px;background:${lineH(o - 0.5)},#fff"></div>` +
+    `<div style="position:absolute;left:${bw}px;right:${bw}px;bottom:0;height:${bw}px;background:${lineH(bw - o - 0.5)},#fff"></div>` +
+    `<div style="position:absolute;top:${bw}px;bottom:${bw}px;left:0;width:${bw}px;background:${lineV(o - 0.5)},#fff"></div>` +
+    `<div style="position:absolute;top:${bw}px;bottom:${bw}px;right:0;width:${bw}px;background:${lineV(bw - o - 0.5)},#fff"></div>` +
+    corner("", "left:0;top:0") + corner("scaleX(-1)", "right:0;top:0") + corner("scaleY(-1)", "left:0;bottom:0") + corner("scale(-1,-1)", "right:0;bottom:0") +
+    arch(`left:calc(50% - ${aw / 2}px);top:${vy}px`, "") +
+    arch(`left:calc(50% - ${aw / 2}px);top:calc(100% + ${vy}px)`, "scaleY(-1)") +
+    arch(`left:${-aw / 2}px;top:calc(50% + ${vy}px)`, "rotate(-90deg)") +
+    arch(`left:calc(100% - ${aw / 2}px);top:calc(50% + ${vy}px)`, "rotate(90deg)");
+}
+// 중괄호: 가운데와 끝이 뾰족하게 가늘어지는 채운 모양 (세로로 늘려도 굵기는 그대로)
+const braceSvg = (flip, ink) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 100" preserveAspectRatio="none" style="display:block;width:100%;height:100%${flip ? ";transform:scaleX(-1)" : ""}"><path d="M19 0C11 1 8 5 8 13V37C8 44 6 48 0 50C6 52 8 56 8 63V87C8 95 11 99 19 100C13 98 12 93 12 86V63C12 56 10 52 5 50C10 48 12 44 12 37V14C12 7 13 2 19 0Z" fill="${ink}"/></svg>`;
+
+const TPL_V1 = [
+  // 소설 · 책
+  NOVEL("novel-cream", "웹소설 미색", "#f6f4ef", { "--nv-label": "#aaa59b", "--nv-rule": "#8a857b", "--nv-line": "#dcd8cf" },
+    { text: "#3a3732", nameColor: "#1f1d1a", dialogue: "#8a5a2b", italic: "#8a857b" }),
+  NOVEL("novel-dark", "다크 서재", "#1d1c1b", { "--nv-label": "#8f877a", "--nv-rule": "#8f877a", "--nv-line": "#35332f", "--nv-strong": "#efe7d8" },
+    { text: "#cfc8ba", nameColor: "#efe7d8", dialogue: "#e2c08a", italic: "#9a9183" }),
+  NOVEL("novel-blue", "블루그레이 저널", "#eef1f5", { "--nv-label": "#7b8aa0", "--nv-rule": "#3a5a8c", "--nv-line": "#d5dce6" },
+    { text: "#2d3646", nameColor: "#1f2a3d", dialogue: "#3a5a8c", italic: "#7b8aa0" }),
+  NOVEL("novel-rose", "로즈 에세이", "#fbf3f1", { "--nv-label": "#c79aa0", "--nv-rule": "#d9a3ad", "--nv-line": "#efd9d6" },
+    { text: "#4a3a3c", nameColor: "#5a2f3a", dialogue: "#b0475f", italic: "#a88a8e" }),
+  { id: "book-page", name: "책 페이지", outer: "#f5f4f9", paper: "#f5f4f9", pad: [50, 54, 54], cls: "tpl-book",
+    vars: { "--bk-cap": "#c98a3f", "--bk-wave": "#c9ccd8", "--bk-label": "#9a97a6" },
+    colors: { text: "#37353f", nameColor: "#17151d", dialogue: "#a8642f", italic: "#7b7886" } },
+  { id: "mono-band", name: "흑백 세로띠", outer: "#ffffff", inset: 24, paper: "#ffffff", border: "1px solid #111111", pad: [28, 26, 24, 74], cls: "tpl-vband foot-row",
+    vars: { "--vb": 40 }, colors: { text: "#222222", nameColor: "#111111", dialogue: "#111111", italic: "#666666" },
+    draw: ({ add, P }) => add(`position:absolute;left:0;top:0;bottom:0;width:${P(40)};background:#111111`) },
+
+  // 인용 프레임
+  { id: "q-octa", name: "각진 모서리", outer: "#f0dfcf", paper: "#f0dfcf", pad: [104, 62, 104], cls: "q-center q-head", ink: "#111111",
+    colors: { text: "#1a1a1a", nameColor: "#111111", dialogue: "#111111", italic: "#5a5149" },
+    draw: ({ add, P, tpl }) => {
+      add(`position:absolute;inset:${Math.round(parseFloat(P(32)))}px;pointer-events:none`, octaHtml(P, tpl.ink));
+      quoteMid(add, P, "round", "open", tpl.ink, "top", 32.5, 48, tpl.paper);
+      quoteMid(add, P, "round", "close", tpl.ink, "bottom", 32.5, 48, tpl.paper);
+    } },
+  { id: "q-lines", name: "위아래 줄", outer: "#f0dfcf", paper: "#f0dfcf", pad: [70, 44, 70], cls: "q-center q-head", ink: "#111111",
+    colors: { text: "#1a1a1a", nameColor: "#111111", dialogue: "#111111", italic: "#5a5149" },
+    draw: ({ add, P, tpl }) => {
+      hLine(add, P, "top", 24, 24, 24, `1px solid ${tpl.ink}`);
+      hLine(add, P, "bottom", 24, 24, 24, `1px solid ${tpl.ink}`);
+      quoteMid(add, P, "round", "open", tpl.ink, "top", 25, 46, tpl.paper);
+      quoteMid(add, P, "round", "close", tpl.ink, "bottom", 25, 46, tpl.paper);
+    } },
+  { id: "q-blue", name: "블루 점선", outer: "#f6f7fa", paper: "#f6f7fa", pad: [92, 68, 92, 72], cls: "q-head", ink: "#4a5fa6",
+    colors: { text: "#45599f", nameColor: "#3f5394", dialogue: "#2f417c", italic: "#7f8db8" },
+    draw: ({ add, P, tpl }) => {
+      const fi = 46, c = tpl.ink, a = quoteCorner(add, P, "block", "open", c, "tl", fi, fi, 60), b = quoteCorner(add, P, "block", "close", c, "br", fi, fi, 60);
+      hLine(add, P, "top", fi, fi + a.right + 10, fi, `${P(3)} dotted ${c}`);
+      vLine(add, P, "right", fi, fi, fi + b.up + 10, `${P(3)} dotted ${c}`);
+      vLine(add, P, "left", fi, fi + a.down + 10, fi, `${P(3)} solid ${c}`);
+      hLine(add, P, "bottom", fi, fi, fi + b.left + 10, `${P(3)} solid ${c}`);
+    } },
+  { id: "q-label", name: "장식 라벨", outer: "#1e3550", inset: [32, 24, 32], paper: "transparent", pad: [80, 70, 78], cls: "q-center q-head", ink: "#1f6a52",
+    colors: { text: "#1f6a52", nameColor: "#1f6a52", dialogue: "#145a43", italic: "#5f8a7b" },
+    draw: ({ add, P, tpl }) => add(`position:absolute;inset:${Math.round(parseFloat(P(16)))}px;pointer-events:none`, labelHtml(P, tpl.ink)) },
+  green("g-bold", "초록 · 굵은 따옴표", { cls: "g-bold",
+    draw: ({ add, P, tpl }) => add(`position:absolute;left:${P(54)};right:${P(54)};bottom:${P(30)};height:${P(7)};background:${tpl.ink}`) }),
+  green("g-side", "초록 · 양옆 점선", { pad: [58, 66, 58],
+    draw: ({ add, P, tpl }) => {
+      vLine(add, P, "left", 36, 40, 40, `${P(3)} dotted ${tpl.ink}`);
+      vLine(add, P, "right", 36, 40, 40, `${P(3)} dotted ${tpl.ink}`);
+    } }),
+  green("g-corner", "초록 · 꺾임 선", { pad: [58, 74, 70, 54],
+    draw: ({ add, P, tpl }) => {
+      vLine(add, P, "right", 42, 96, 42, `2px solid ${tpl.ink}`);
+      hLine(add, P, "bottom", 42, 54, 42, `2px solid ${tpl.ink}`);
+    } }),
+  green("g-brace", "초록 · 중괄호", { cls: "q-center", pad: [58, 80, 58],
+    draw: ({ add, P, tpl }) => {
+      add(`position:absolute;left:${P(30)};top:${P(108)};bottom:${P(44)};width:${P(26)}`, braceSvg(false, tpl.ink));
+      add(`position:absolute;right:${P(30)};top:${P(108)};bottom:${P(44)};width:${P(26)}`, braceSvg(true, tpl.ink));
+    } }),
+  green("g-dotband", "초록 · 점선 띠", { pad: [80, 54, 80],
+    draw: ({ add, P, tpl }) => {
+      add(`position:absolute;left:${P(44)};top:${P(30)};width:${P(40)};line-height:0;z-index:2`, quoteSvg("block", "open", tpl.ink).svg);
+      add(`position:absolute;right:${P(44)};bottom:${P(30)};width:${P(40)};line-height:0;z-index:2`, quoteSvg("block", "close", tpl.ink).svg);
+      hLine(add, P, "top", 46, 98, 44, `${P(3)} dotted ${tpl.ink}`);
+      hLine(add, P, "bottom", 46, 44, 98, `${P(3)} dotted ${tpl.ink}`);
+    } }),
+  green("g-orn", "초록 · 마름모 장식선", { cls: "g-orn" }),
+  green("g-dotbox", "초록 · 점선 상자", { pad: [92, 70, 92],
+    draw: ({ add, P, tpl }) => {
+      const fi = 42, ln = `${P(3)} dotted ${tpl.ink}`;
+      const a = quoteCorner(add, P, "block", "open", tpl.ink, "tl", fi, fi, 52), b = quoteCorner(add, P, "block", "close", tpl.ink, "br", fi, fi, 52);
+      hLine(add, P, "top", fi, fi + a.right + 8, fi, ln);
+      vLine(add, P, "left", fi, fi + a.down + 8, fi, ln);
+      hLine(add, P, "bottom", fi, fi, fi + b.left + 8, ln);
+      vLine(add, P, "right", fi, fi, fi + b.up + 8, ln);
+    } }),
+  green("g-bracket", "초록 · 대괄호", { pad: [58, 54, 58, 86],
+    draw: ({ add, P, tpl }) => add(`position:absolute;left:${P(38)};top:${P(42)};bottom:${P(42)};width:${P(28)};border:${P(11)} solid ${tpl.ink};border-right:0`) }),
+
+  // 카드 · 슬라이드
+  { id: "s-gradient", name: "보라 그라데이션", outer: "#4b52bd", outerImg: (rc = (x) => x) => `linear-gradient(110deg,${rc("#3f5fc8")} 0%,${rc("#5a46b0")} 62%,${rc("#6a3fa5")} 100%)`, outerSize: "cover",
+    paper: "transparent", pad: [34, 52, 40], cls: "tpl-grad foot-row", vars: { "--gx": 18 },
+    colors: { text: "#eef0ff", nameColor: "#ffffff", dialogue: "#a9c4ff", italic: "#c9cdf2" },
+    draw: ({ add, P }) => {
+      for (const [l, t, w] of [[16, 20, 14], [84, 30, 16], [9, 52, 10], [80, 66, 12], [22, 86, 11]])
+        add(`position:absolute;left:${l}%;top:${t}%;width:${P(w)};height:${P(2)};background:rgba(255,255,255,.2);transform:rotate(-35deg)`);
+    } },
+  { id: "s-panel", name: "파란 패널", outer: "#ffffff", paper: "#ffffff", pad: [34, 30, 30, 233], cls: "tpl-panel foot-row",
+    vars: { "--pw": 207, "--pp": 22, "--panel": "#3550d6", "--sep": "#b8bdd6" }, colors: { text: "#222222", nameColor: "#3550d6", dialogue: "#3550d6", italic: "#6b7090" },
+    draw: ({ add, P, tpl }) => add(`position:absolute;left:0;top:0;bottom:0;width:${P(207)};background:${tpl.vars["--panel"]}`) },
+  { id: "c-band", name: "보라 머리띠", outer: "#ece8f0", inset: 24, paper: "#faf7f1", border: "1.5px dashed #b9b4c6", pad: [0, 26, 40], cls: "tpl-flex tpl-band",
+    vars: { "--ps": 26, "--band": "#6e5a86", "--ring": "#d9bf7a" }, colors: { text: "#3a3540", nameColor: "#ffffff", dialogue: "#6e5a86", italic: "#8a8494", showAvatar: true },
+    draw: ({ add, P, tpl }) => add(`position:absolute;left:${P(26)};bottom:${P(22)};width:${P(48)};height:${P(2)};background:${tpl.vars["--band"]}`) },
+  { id: "c-ring", name: "원형 프레임", outer: "#1b1b2f", inset: 44, paper: "#1b1b2f", pad: [92, 104, 92], cls: "q-center q-head tpl-ring", vars: { "--acc": "#f3c400" },
+    colors: { text: "#e6e6f0", nameColor: "#ffffff", dialogue: "#f3c400", italic: "#b9b9cc" },
+    draw: ({ add, P, tpl }) => {
+      add(`position:absolute;inset:0;border:${P(2.5)} solid #ffffff;border-radius:50% / ${P(170)}`);
+      // 테두리는 가로 반지름 316 · 세로 반지름 170인 타원 모서리 → 옆쪽(30°) 지점에 따옴표 머리를 얹는다
+      const ex = 316 * (1 - Math.cos(Math.PI / 6)), ey = 170 * (1 - Math.sin(Math.PI / 6));
+      quoteCorner(add, P, "round", "open", tpl.vars["--acc"], "tl", ex, ey, 80);
+      quoteCorner(add, P, "round", "close", tpl.vars["--acc"], "br", ex, ey, 80);
+    } },
+  { id: "c-dark", name: "다크 노란 따옴표", outer: "#3b3c4a", paper: "#3b3c4a", pad: [98, 96, 112], cls: "tpl-flex tpl-testi q-center", vars: { "--acc": "#f3e415" },
+    colors: { text: "#f2f2f6", nameColor: "#ffffff", dialogue: "#f3e415", italic: "#c7c8d4", showAvatar: true },
+    draw: ({ add, P, tpl }) => {
+      const fi = 66, ln = "1.5px solid #ffffff";
+      const a = quoteCorner(add, P, "round", "close", tpl.vars["--acc"], "tr", fi, fi, 96), b = quoteCorner(add, P, "round", "open", tpl.vars["--acc"], "bl", fi, fi, 96);
+      hLine(add, P, "top", fi, fi, fi + a.left + 14, ln);
+      vLine(add, P, "right", fi, fi + a.down + 14, fi, ln);
+      hLine(add, P, "bottom", fi, fi + b.right + 14, fi, ln);
+      vLine(add, P, "left", fi, fi, fi + b.up + 14, ln);
+    } },
+  { id: "c-mustard", name: "점선 후기", outer: "#f6f2ec", inset: 24, paper: "#f6f2ec", border: "1.5px dashed #5b4a2a", pad: [44, 48, 44], cls: "tpl-flex tpl-testi2 q-center", vars: { "--acc": "#e6b422", "--acc2": "#e0b020" },
+    colors: { text: "#1d1a14", nameColor: "#111111", dialogue: "#8a6412", italic: "#6b6455", showAvatar: true } },
+  { id: "c-fabric", name: "직물 발췌", outer: "#4b4a42", paper: "transparent", pad: [44, 36, 44], cls: "tpl-flex tpl-fabric foot-row",
+    outerImg: () => "repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 2px,transparent 2px 5px)", outerSize: "cover",
+    colors: { text: "#2b2b2b", nameColor: "#e6dfcb", dialogue: "#2b2b2b", italic: "#666666" } },
+];
+TEMPLATES.push(...TPL_V1);
+
+// 책 페이지: 첫 글자를 크게 (미리보기·저장 페이지에만 넣고, 원문에는 남기지 않는다)
+// plus: 숨긴 시공간 태그 줄(p.mxrp) · 그림 칸(figure.mxfig) 안 글 · 빈 문단은 건너뛰고 첫 글 문단에 넣음
+function addDropcap(page) {
+  const p = [...page.querySelectorAll(".mx-doc section.mxs p:not(.mxrp)")].find((x) => !x.hidden && !x.closest("figure") && x.textContent.trim());
+  if (!p || p.querySelector(".mx-dropcap")) return;
+  const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = tw.nextNode()) && !n.nodeValue.trim());
+  if (!n) return;
+  const i = n.nodeValue.search(/\S/);
+  const m = /^[\p{L}\p{N}]/u.exec(n.nodeValue.slice(i));
+  if (!m) return;
+  const cap = n.splitText(i);
+  cap.splitText(m[0].length);
+  const span = h("span", { class: "mx-dropcap" });
+  cap.replaceWith(span);
+  span.append(cap);
+}
+
 const TPL = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
 const TPL_GROUPS = [
-  ["심플", ["simple-grid", "simple-lines", "navy-grid", "navy-note", "editorial"]],
+  ["심플", ["simple-grid", "simple-lines", "navy-grid", "navy-note"]],
   ["줄노트 · 편지지", ["plain-cream", "cream-ruled", "berry", "pink-label", "sky-label", "pink-grid", "rose-double", "gingham-lilac", "tape-grid", "spring-torn", "spring-grid", "spring-title"]],
   ["여백선 노트", ["margin-note", "yellow-margin", "legal-pad"]],
   ["떡메모지", ["bu-memo", "bu-tofrom", "bu-cloud", "bu-today", "bu-photo", "bu-tear", "bu-night"]],
   ["문구", ["br-magazine", "br-window", "br-index", "br-receipt", "br-spring"]],
+  ["소설 · 책", ["editorial", "novel-cream", "novel-dark", "novel-blue", "novel-rose", "book-page", "mono-band"]],
+  ["인용 프레임", ["q-octa", "q-lines", "q-blue", "q-label", "g-bold", "g-side", "g-corner", "g-brace", "g-dotband", "g-orn", "g-dotbox", "g-bracket"]],
+  ["카드 · 슬라이드", ["s-gradient", "s-panel", "c-band", "c-ring", "c-dark", "c-mustard", "c-fabric"]],
   ["도형 장식", ["heart-note", "mint-ornament", "sparkle-frame", "retro-window", "retro-dot", "folder-memo", "berry-field", "cherry-memo", "cherry-frame"]],
 ];
 {
@@ -969,7 +1197,7 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
   if (!tpl) {
     inner.style.cssText = "";
     card.classList.remove("tpl", "ruled", "title-rule", "lined");
-    if (card.dataset.tplcls) { card.classList.remove(card.dataset.tplcls); delete card.dataset.tplcls; }
+    if (card.dataset.tplcls) { card.classList.remove(...card.dataset.tplcls.split(/\s+/).filter(Boolean)); delete card.dataset.tplcls; }
     card.style.removeProperty("--mx-L");
     return;
   }
@@ -982,8 +1210,8 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
   card.classList.toggle("lined", tpl.rule?.[0] === "lines" || tpl.rule?.[0] === "dots");
   // 템플릿 전용 모양 (예: 에디토리얼)
   if (card.dataset.tplcls !== (tpl.cls || "")) {
-    if (card.dataset.tplcls) card.classList.remove(card.dataset.tplcls);
-    if (tpl.cls) card.classList.add(tpl.cls);
+    if (card.dataset.tplcls) card.classList.remove(...card.dataset.tplcls.split(/\s+/).filter(Boolean));
+    if (tpl.cls) card.classList.add(...tpl.cls.split(/\s+/).filter(Boolean));
     card.dataset.tplcls = tpl.cls || "";
   }
   card.style.setProperty("--mx-L", L + "px");
@@ -992,7 +1220,7 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
   card.style.backgroundColor = tpl.outer || tpl.paper;
   if (tpl.outerImg) {
     card.style.backgroundImage = tpl.outerImg();
-    card.style.backgroundSize = P(tpl.outerSize || 24) + " " + P(tpl.outerSize || 24);
+    card.style.backgroundSize = tpl.outerSize === "cover" ? "100% 100%" : P(tpl.outerSize || 24) + " " + P(tpl.outerSize || 24);
     card.style.backgroundRepeat = tpl.outerRep || "repeat";
     card.style.backgroundPosition = tpl.outerPos || "0 0";
   } else card.style.backgroundImage = "none";
@@ -1171,6 +1399,9 @@ function paintTemplate(card, inner, title, st, tpl, hasTitle = true) {
     // 맨 아래는 가는 줄 하나 (두 줄은 본문 끝 = 맺음말 위에 붙는다)
     add(`position:absolute;left:${P(pad[1])};right:${P(pad[1])};bottom:${P(20)};height:0;border-top:1px solid #d8d5cf`);
   }
+  // 템플릿 전용 값(숫자는 720 기준 px, 글자는 그대로)과 전용 그림
+  for (const [kk, v] of Object.entries(tpl.vars || {})) card.style.setProperty(kk, typeof v === "number" ? P(v) : v);
+  if (tpl.draw) tpl.draw({ add, P, ins, pad, tpl });
   // ── 0.12.0 떡메모지 · 문구 새 칸 ──
   const mono = `"Courier Prime", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -1354,8 +1585,15 @@ function templateThumb(tpl, st) {
   const inner = h("div", { class: "mx-inner" }, title, doc);
   const card = h("div", { class: "mx-card" }, inner);
   card.style.setProperty("--mx-w", "720px");
-  card.style.height = "900px";
+  card.style.height = "720px";
   card.style.setProperty("--mx-fs", ps.fontSize + "px");
+  // 견본 글 (정사각형 미리보기에서 글이 어떻게 앉는지 보이게)
+  doc.append(h("section", { class: "mxs", "data-role": "assistant" },
+    h("div", { class: "mxh" }, h("span", { class: "mxn" }, "서하")),
+    h("p", null, "해가 기울자 창가의 먼지가 천천히 금빛으로 떠올랐다."),
+    h("p", null, h("span", { class: "mxq" }, "“늦었네.”")),
+    h("p", null, "문이 닫히는 소리와 함께 낮은 목소리가 방 안을 채웠다.")));
+  card.classList.add("name-line");
   paintTemplate(card, inner, title, ps, tpl, true);
   title.hidden = !(tpl.pill || tpl.titleBox || tpl.titleCherryInline || tpl.titleMode === "band");
   return card;
@@ -1632,6 +1870,38 @@ function markDialogue(root) {
   }
 }
 
+// 프사: 큰 원본을 카드 위 작은 동그라미로 한 번에 줄이면 계단이 지고 깨져 보여서,
+// 가운데를 정사각형으로 잘라 고품질로 320px까지 미리 줄여 둔다 (저장 이미지도 이걸 씀)
+const avatarCache = new Map();
+function smoothAvatar(src) {
+  if (!src || src.startsWith("data:")) return Promise.resolve(src);
+  if (avatarCache.has(src)) return avatarCache.get(src);
+  const p = (async () => {
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    await im.decode();
+    const W = im.naturalWidth, H = im.naturalHeight, side = Math.min(W, H), T = 320;
+    if (!side || side <= T) return src;
+    const bmp = await createImageBitmap(im, Math.round((W - side) / 2), Math.round((H - side) / 2), side, side, { resizeWidth: T, resizeHeight: T, resizeQuality: "high" });
+    const cv = h("canvas", { width: T, height: T });
+    cv.getContext("2d").drawImage(bmp, 0, 0);
+    bmp.close?.();
+    return cv.toDataURL("image/webp", 0.92);
+  })().catch(() => src);
+  avatarCache.set(src, p);
+  return p;
+}
+function smoothAvatars(ui) {
+  for (const img of ui.doc.querySelectorAll("img.mxa")) {
+    const src = img.getAttribute("src");
+    smoothAvatar(src).then((out) => {
+      if (out === src || UI !== ui || !img.isConnected) return;
+      img.src = out;
+      schedulePages();
+    });
+  }
+}
 function buildSection(msgEl) {
   const id = msgEl.getAttribute("data-message-id");
   const role = msgEl.getAttribute("data-message-role") || "";
@@ -3213,7 +3483,7 @@ async function renderTab() {
   if (tab === "layout") {
     body.append(
       group("판",
-        st.bgMode === "tpl" ? h("p", { class: "mxc-note" }, "종이 템플릿에서는 모서리 둥글기가 종이 바깥 윤곽에도 적용돼요.") : null,
+        st.bgMode === "tpl" ? h("p", { class: "mxc-note" }, "템플릿에서는 모서리 둥글기가 종이 바깥 윤곽에도 적용돼요.") : null,
         row("너비", ctlSlider("width", 360, 1200, 10)),
         row("모서리 둥글기", ctlSlider("radius", 0, 40, 1))),
       group("이름",
@@ -3317,11 +3587,11 @@ async function renderTab() {
     ])));
     body.append(
       group("배경",
-        row("배경 종류", ctlSelect("bgMode", [["tpl", "종이 템플릿"], ["color", "단색"], ["image", "내 이미지"]], (v) => {
+        row("배경 종류", ctlSelect("bgMode", [["tpl", "템플릿"], ["color", "단색"], ["image", "내 이미지"]], (v) => {
           if (v === "image") useBg(S.style.bgKey);
           renderTab();
         }))),
-      mode === "tpl" ? group("종이 템플릿",
+      mode === "tpl" ? group("템플릿",
         h("div", { class: "mxc-themes" }, THEMES.map(([id, label]) => h("button", {
           type: "button", class: "mxc-theme", "aria-pressed": String((st.tplTheme || "") === id), title: label,
           onclick: () => {
@@ -3705,6 +3975,7 @@ function addAdjacent(dir) {
   UI.originals.set(id, sec.innerHTML);
   if (S.autoRules) replaceIn(sec, S.rules, S.josa);
   if (dir < 0) UI.doc.prepend(sec); else UI.doc.append(sec);
+  smoothAvatars(UI);
   markEmpty();
   renderTab();
   if (!UI.model) refreshModel();
@@ -3712,10 +3983,10 @@ function addAdjacent(dir) {
 }
 
 // ───────────────────────── 이미지 만들기 ─────────────────────────
-function prepClone(node, forExport = false) {
+function prepClone(node, { keepBody = false, forExport = false } = {}) {
   const c = node.cloneNode(true);
   c.classList.remove("mx-editing");
-  c.querySelectorAll(".mx-body").forEach((body) => body.replaceWith(...body.childNodes));
+  if (!keepBody) c.querySelectorAll(".mx-body").forEach((body) => body.replaceWith(...body.childNodes));
   c.querySelectorAll(".mx-hrsel").forEach((x) => x.classList.remove("mx-hrsel"));
   // 0.11.0 그림 칸: 저장용 복제에서는 <img> 대신 같은 크기 배경 칸(복제한 그림이 덜 풀린 채 찍히는 일 없게) · 도구 줄 · 뺀 칸은 안 찍음
   const figSrc = forExport ? [...node.querySelectorAll("img.mxfig-img")] : [];
@@ -3740,10 +4011,10 @@ function prepClone(node, forExport = false) {
   c.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
   c.querySelectorAll("[spellcheck]").forEach((e) => e.removeAttribute("spellcheck"));
   // 문서에 바로 친 글자는 문단으로 감싸기
-  for (const holder of [c.querySelector(".mx-doc"), ...c.querySelectorAll("section.mxs")]) {
+  for (const holder of [c.querySelector(".mx-doc"), ...c.querySelectorAll("section.mxs, .mx-body")]) {
     for (const n of [...holder.childNodes]) {
       if (n.nodeType === 3 && n.nodeValue.trim()) n.replaceWith(h("p", null, n.nodeValue));
-      else if (n.nodeType === 1 && n.tagName === "DIV" && !n.classList.contains("mxh")) {
+      else if (n.nodeType === 1 && n.tagName === "DIV" && !n.classList.contains("mxh") && !n.classList.contains("mx-body")) {
         const p = h("p"); p.append(...n.childNodes); n.replaceWith(p);
       }
     }
@@ -3889,6 +4160,7 @@ function syncPageEdits() {
     }
     section.querySelector(".mx-body").replaceChildren(...merged);
   }
+  owner.doc.querySelectorAll(".mx-dropcap").forEach(unwrap);
   redrawProps(owner.doc);
   owner.pagesDirty = true;
   owner.dirty = true;
@@ -3955,6 +4227,7 @@ function refreshPages() {
       owner.scroll.scrollTop = keepTop; owner.scroll.scrollLeft = keepLeft;
     });
     owner.scroll.scrollTop = keepTop; owner.scroll.scrollLeft = keepLeft;
+    if (owner.pages[0]?.page.classList.contains("tpl-book")) addDropcap(owner.pages[0].page);
     owner.pageObserver?.observe(owner.pageList, {subtree:true, childList:true, characterData:true});
     fitPages(); syncPageChecks();
   } finally { host.remove(); }
@@ -3981,7 +4254,7 @@ async function makeImages() {
     const prefix = `발췌_${name}_${stamp()}`;
     const scale = 1;
     // Freeze exactly the pages shown in the preview before the first asynchronous export.
-    const snapshots = selected.map(item => ({ index: item.index, page: prepClone(item.page, true) }));
+    const snapshots = selected.map(item => ({ index: item.index, page: prepClone(item.page, { keepBody: true, forExport: true }) }));
     for (const item of snapshots) { item.page.style.transform = ""; host.append(item.page); }
     // 0.11.0 그림 칸: 복제한 그림이 다 풀린 뒤에 찍고, 웹킷(사파리)은 첫 번에 그림을 빠뜨려서 그림 칸이 있는 장은 같은 설정으로 한 번 먼저 찍어 데움
     const figImgs = snapshots.flatMap((it) => [...it.page.querySelectorAll("img.mxfig-img")]);
@@ -4226,6 +4499,7 @@ function openEditorNow(msgEl) {
   UI.originals.set(sec.dataset.mid, sec.innerHTML);
   if (S.autoRules) replaceIn(sec, S.rules, S.josa);
   doc.append(sec);
+  smoothAvatars(UI);
   normalizeBlankLines(doc);
   markEmpty();
 
