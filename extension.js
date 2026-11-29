@@ -1526,6 +1526,7 @@ const RP_CAST_RE = /^\s*[^\s:：|｜][^:：|｜\n]{0,40}[:：][^\n]*[|｜]/;
 
 function toParas(root) {
   const out = [];
+  out.props = []; // 0.13.0 소품 자리 { at: 앞 문단 수, html }
   let cur = null;
   // <speaker> 태그 안이면 따옴표가 없어도 대사다. 태그를 만날 때마다 켜고 끈다(문단을 넘어서도 이어짐).
   let inSpeaker = false;
@@ -1573,6 +1574,12 @@ function toParas(root) {
       }
       if (n.nodeType !== 1) continue;
       const tag = n.tagName.toUpperCase();
+      // 0.13.0 소품 코드 덩어리(```html · ```go)는 글에 넣지 않고 자리만(out.props) · 미리보기 확장이 숨긴 원본(pre.mhlp-source)도 · 그린 칸(.mhlp-preview)은 건너뜀
+      if (tag === "PRE") {
+        const html = propOfCode(n);
+        if (html != null) { flush(); rp = null; rpLine = false; out.props.push({ at: out.length, html }); continue; }
+      }
+      if (n.classList?.contains("mhlp-preview")) continue;
       if (SKIP.has(tag) || n.hidden || n.getAttribute("aria-hidden") === "true") continue;
       if (tag === "BR") { if (rpLine || (rp && !cur)) { rpLine = false; continue; } if (cur) cur.append(document.createElement("br")); continue; }
       if (tag === "HR") { flush(); out.push(document.createElement("hr")); continue; }
@@ -1751,7 +1758,47 @@ function storedTranslation(row) {
   return t;
 }
 // 번역문은 마크다운 글이라 **굵게**, *기울임* 만 살려서 문단으로 바꾼다
+// ───────────────────────── 소품(HTML 코드 덩어리) · 0.13.0 ─────────────────────────
+// 원래 화면에서 ```html · ```go(안에 ```html) 코드 덩어리가 발췌 글에 코드 글자로 찍히던 것을 막음
+// (HTML 실시간 미리보기 같은 확장이 없을 때 · 저장된 번역문을 쓸 때). 글 문단에서는 빼고 자리와 HTML을 남김(paras.props)
+const PROP_AT = "MXPROPAT";
+const PROP_AT_RE = new RegExp(`^\\s*${PROP_AT}(\\d+)${PROP_AT}\\s*$`);
+/** 저장된 글(번역문 등)에서 소품 코드 덩어리를 뽑음 → { text(그 자리는 자리표 문단), props: [html] } */
+function pullPropFences(text) {
+  const props = [];
+  let t = String(text ?? "").replace(/```[ \t]*html[^\n]*\n([\s\S]*?)\n?[ \t]*```/gi, (_, body) => `\n\n${PROP_AT}${props.push(body.trim()) - 1}${PROP_AT}\n\n`);
+  // ```go 안에 ```html을 넣는 꼴: 안쪽을 뽑고 남은 바깥 껍데기는 지움
+  t = t.replace(new RegExp("```[ \\t]*go[^\\n]*\\n\\s*((?:" + PROP_AT + "\\d+" + PROP_AT + "\\s*)+)```", "gi"), (_, marks) => `\n\n${marks.trim()}\n\n`);
+  return { text: t, props };
+}
+/** 자리표 문단을 빼고 자리를 남김 → 같은 배열(props: [{ at, html }]) */
+function takePropMarks(paras, props) {
+  const out = [];
+  out.props = [];
+  for (const p of paras) {
+    const m = PROP_AT_RE.exec(p?.textContent || "");
+    if (m && props[Number(m[1])] != null) out.props.push({ at: out.length, html: props[Number(m[1])] });
+    else out.push(p);
+  }
+  return out;
+}
+/** 화면의 코드 덩어리(마리나라 <pre class="mari-md-codeblock">)가 소품이면 HTML · 아니면 null */
+function propOfCode(pre) {
+  const code = pre.querySelector("code") || pre;
+  const lang = (pre.querySelector(".mari-md-codeblock-lang")?.textContent || code.dataset?.language || pre.dataset?.language
+    || (/(?:^|\s)(?:lang(?:uage)?-)(\w+)/.exec(code.className || "") || [])[1] || "").trim().toLowerCase();
+  if (lang !== "html" && lang !== "go") return null;
+  const c = code.cloneNode(true);
+  c.querySelectorAll("br").forEach((b) => b.replaceWith("\n"));
+  const text = c.textContent || "";
+  if (lang === "html") return text.trim();
+  const inner = /```[ \t]*html[^\n]*\n([\s\S]*?)\n?[ \t]*```/i.exec(text);
+  return inner ? inner[1].trim() : null;
+}
 function textToParas(text) {
+  // 0.13.0 소품 코드 덩어리는 글에서 빼고 자리만(paras.props)
+  const pulled = pullPropFences(text);
+  text = pulled.text;
   // 번역문에 <speaker> 태그가 &lt;…&gt; 로 적혀 있으면 원래 태그로 되돌린다
   const fixed = text.replace(/&lt;(\/?speaker\b.*?)&gt;/gi, (_, inner) => `<${inner.replace(/&quot;/g, '"')}>`);
   const esc = fixed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1759,7 +1806,7 @@ function textToParas(text) {
   div.innerHTML = esc
     .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-  return toParas(div);
+  return takePropMarks(toParas(div), pulled.props);
 }
 async function useStoredTranslations(secs) {
   const owner = UI;
