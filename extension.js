@@ -1,4 +1,4 @@
-// 발췌기 v0.12.1
+// 발췌기 v0.13.0
 // 메시지 아래 가위 아이콘 → 그 턴을 꾸며서 이미지로 저장
 // 이미지 변환: html-to-image 1.11.11 (MIT, https://github.com/bubkoo/html-to-image) 내장
 
@@ -25,7 +25,7 @@ const DEFAULT_STYLE = {
   radius: 0, showName: true, nameStyle: "line", showAvatar: false,
   title: "", footer: "", divider: "line", showChar: false, showModel: false, modelCustom: "", showMarinara: false, footAlign: "right",
   ratio: "free", scale: 1, decoColor: "#ffe066", texGrain: 0, texCrumple: 0, texKraft: 0,
-  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false, tplWeather: true, showRpTag: false,
+  tplTheme: "", tplPick: {}, tplPickSide: "left", tplPickCorners: "2", divSize: 0.5, divLen: 60, divAuto: true, divColor: "#999999", stickers: [], hideTplDecos: false, figFit: false, tplWeather: true, showRpTag: false, propFonts: true,
 };
 
 const J = "https://cdn.jsdelivr.net/gh/";
@@ -2474,8 +2474,10 @@ const { prepareProp } = (() => {
 
   const ready = new Map(); // 소품 HTML → Promise<{ html, css }>
   /** 소품 HTML → { html(짝 글꼴 끼움), css(넣을 @font-face) } · 같은 소품은 한 번만 · 오래 걸리면 글꼴 없이 */
-  function prepareProp(html, { timeoutMs = 6000 } = {}) {
+  function prepareProp(html, { timeoutMs = 6000, fonts = true } = {}) {
     const key = String(html ?? "");
+    // 0.13.0 「소품 한글 글꼴 받기」를 끄면 바깥 요청 없이 기기 글꼴로(소품 HTML 그대로)
+    if (!fonts) return Promise.resolve({ html: key, css: "" });
     if (!ready.has(key)) {
       const plan = propFontPlan(key);
       const job = !plan.fonts.length
@@ -2521,7 +2523,7 @@ function propLocal(html) {
 /** 소품 HTML → 그림 주소(data:image/png) · 스크립트 끈 같은 주소 격리 칸에서 그림 · 12초 넘으면 실패(글꼴 받기 5초 포함) */
 function rasterProp(html, opts = {}) {
   const f = document.createElement("iframe");
-  const job = prepareProp(html, { timeoutMs: 5000 }).catch(() => ({ html, css: "" })).then((p) => rasterPropNow(propLocal(p.html), f, p.css, opts));
+  const job = prepareProp(html, { timeoutMs: 5000, fonts: S.style.propFonts !== false }).catch(() => ({ html, css: "" })).then((p) => rasterPropNow(propLocal(p.html), f, p.css, opts));
   return Promise.race([job, new Promise((_, no) => setTimeout(() => { f.remove(); no(new Error("소품 뜨기 12초 넘음")); }, 12000))]);
 }
 async function rasterPropNow(html, f, fontCss = "", opts = {}) {
@@ -3379,7 +3381,17 @@ function figGroup(owner) {
       h("span", { class: "mxc-figtx" }, h("b", null, label), h("small", null, where)),
       on, cap);
   });
-  return group("그림 넣기 (이 메시지)", ...rows, row("긴 소품 줄여 맞춤", ctlToggle("figFit")),
+  // 0.13.0 「소품 한글 글꼴 받기」(기본 켬) · 바꾸면 이 카드의 소품을 다시 뜸
+  const fontsRow = n.prop ? (() => {
+    const c = ctlToggle("propFonts");
+    c.addEventListener("change", () => {
+      if (UI !== owner) return;
+      for (const f of figs) if (f.dataset.kind === "prop" && f.dataset.propHtml) { drawProp(f, f.dataset.propHtml); f.querySelector(".mxfig-img")?.addEventListener("load", () => figLoaded(f), { once: true }); }
+    });
+    return [row("소품 한글 글꼴 받기", c),
+      h("p", { class: "mxc-note" }, "소품이 고른 한글 글꼴을 구글 글꼴(fonts.googleapis.com)에서 받아 그려요. 끄면 바깥 요청 없이 기기 글꼴로 그려요.")];
+  })() : [];
+  return group("그림 넣기 (이 메시지)", ...rows, row("긴 소품 줄여 맞춤", ctlToggle("figFit")), ...fontsRow,
     h("p", { class: "mxc-note" }, "카드에서 그림을 길게 누르면 위로 · 아래로 · 빼기를 할 수 있어요."));
 }
 // 0.12.1 시공간 태그 줄이 든 메시지일 때만
@@ -4754,7 +4766,7 @@ marinara.onCleanup(() => {
   document.querySelectorAll(".mxc-act").forEach((b) => b.remove());
   closeEditor(true);
 });
-marinara.log.info("발췌기 0.9.30 준비됨");
+marinara.log.info("발췌기 plus 0.13.0 준비됨");
 // 처음 열 때 글꼴을 받느라 몇 초씩 걸리지 않게, 마리나라가 뜬 뒤 쉬는 틈에 미리 받아 둔다
 marinara.setTimeout(() => idle(() => {
   const ids = new Set([S.style.font, S.style.nameFont, ...(S.style.stickers || []).filter((x) => x.type === "text").map((x) => x.font)]);
